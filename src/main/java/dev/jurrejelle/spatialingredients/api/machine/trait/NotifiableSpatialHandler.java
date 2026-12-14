@@ -21,19 +21,19 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class NotifiableSpatialHatch extends NotifiableRecipeHandlerTrait<SpatialIngredient>
-                                    implements ICapabilityTrait {
+public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<SpatialIngredient>
+                                      implements ICapabilityTrait {
 
     @Getter
     public final IO handlerIO;
     @Getter
     public final IO capabilityIO;
 
-    public NotifiableSpatialHatch(IO io) {
+    public NotifiableSpatialHandler(IO io) {
         this(io, io);
     }
 
-    public NotifiableSpatialHatch(IO handlerIO, IO capabilityIO) {
+    public NotifiableSpatialHandler(IO handlerIO, IO capabilityIO) {
         super();
         this.handlerIO = handlerIO;
         this.capabilityIO = capabilityIO;

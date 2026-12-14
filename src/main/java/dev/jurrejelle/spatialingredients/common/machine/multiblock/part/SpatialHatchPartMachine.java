@@ -1,6 +1,6 @@
 package dev.jurrejelle.spatialingredients.common.machine.multiblock.part;
 
-import dev.jurrejelle.spatialingredients.api.machine.trait.NotifiableSpatialHatch;
+import dev.jurrejelle.spatialingredients.api.machine.trait.NotifiableSpatialHandler;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -32,7 +32,7 @@ import java.util.function.Supplier;
 public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMuiMachine {
 
     @Getter
-    private final NotifiableSpatialHatch spatialHatch;
+    private final NotifiableSpatialHandler spatialHatch;
 
     @Getter
     @SaveField
@@ -47,7 +47,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
     public SpatialHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io) {
         super(info, tier, io);
         this.size = new BlockPos(getMaxSize(), getMaxSize(), getMaxSize());
-        this.spatialHatch = attachTrait(new NotifiableSpatialHatch(io));
+        this.spatialHatch = attachTrait(new NotifiableSpatialHandler(io));
     }
 
     public int getMaxOffset() {
