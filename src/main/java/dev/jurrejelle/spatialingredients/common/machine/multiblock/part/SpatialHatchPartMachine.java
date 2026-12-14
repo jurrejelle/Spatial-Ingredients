@@ -6,22 +6,31 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
-import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.drawable.SchemaRenderer;
+import brachy.modularui.drawable.schema.ArraySchema;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
+import brachy.modularui.value.sync.DynamicSyncHandler;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.SchemaWidget;
+import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 
@@ -29,25 +38,17 @@ import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
+import static com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel.DEFAULT_CONTENT_HEIGHT;
+
 public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMuiMachine {
 
     @Getter
     private final NotifiableSpatialHandler spatialHatch;
 
-    @Getter
-    @SaveField
-    @SyncToClient
-    private BlockPos targetOffset = BlockPos.ZERO;
-
-    @Getter
-    @SaveField
-    @SyncToClient
-    private BlockPos size;
-
     public SpatialHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io) {
         super(info, tier, io);
-        this.size = new BlockPos(getMaxSize(), getMaxSize(), getMaxSize());
-        this.spatialHatch = attachTrait(new NotifiableSpatialHandler(io));
+        this.spatialHatch = new NotifiableSpatialHandler(io, getMaxSize(), getMaxOffset());
+        attachPersistentTrait("spatial_handler", spatialHatch);
     }
 
     public int getMaxOffset() {
@@ -58,49 +59,56 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
         return getTier();
     }
 
-    public void setTargetOffset(Vec3i newOffset) {
-        targetOffset = new BlockPos(clamp(newOffset, -getMaxOffset(), getMaxOffset()));
-        syncDataHolder.markClientSyncFieldDirty("targetOffset");
-    }
-
-    public void setSize(Vec3i newSize) {
-        size = new BlockPos(clamp(newSize, 1, getMaxSize()));
-        syncDataHolder.markClientSyncFieldDirty("size");
-    }
-
-    private static Vec3i clamp(Vec3i vec, int min, int max) {
-        return new Vec3i(
-                Mth.clamp(vec.getX(), min, max),
-                Mth.clamp(vec.getY(), min, max),
-                Mth.clamp(vec.getZ(), min, max));
-    }
-
     // GUI
     @Override
     public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
                             UISettings settings) {
+        var schemaWidgetSyncHandler = new DynamicSyncHandler().widgetProvider((psm, buf) -> {
+            if (!psm.isClient()) {
+                return new EmptyWidget();
+            }
+            BoundingBox area = spatialHatch.getWorkingArea();
+            BlockPos vec1 = new BlockPos(area.minX(), area.minY(), area.minZ());
+            BlockPos vec2 = new BlockPos(area.maxX(), area.maxY(), area.maxZ());
+            SchemaRenderer renderer = new SchemaRenderer(ArraySchema.of(getLevel(), vec1, vec2));
+            renderer.renderAdditional(pose -> {
+                MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+                double e = 0.01;
+                LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()),
+                        -e, -e, -e, area.getXSpan() + e, area.getYSpan() + e, area.getZSpan() + e,
+                        1f, 0f, 0f, 1f);
+                buffers.endBatch(RenderType.lines());
+            });
+            return new SchemaWidget(renderer).full();
+        });
         mainWidget.child(Flow.column()
                 .widthRel(1f)
                 .coverChildrenHeight()
                 .padding(5)
                 .childPadding(2)
-                .child(Text.lang("spatialingredients.gui.spatial_hatch").asWidget())
                 .child(Text.lang("spatialingredients.gui.spatial_hatch.offset").asWidget())
-                .child(vecInput("offset", syncManager, this::getTargetOffset, this::setTargetOffset,
-                        () -> -getMaxOffset(), this::getMaxOffset))
+                .child(vecInput("offset", syncManager, spatialHatch::getTargetOffset, spatialHatch::setTargetOffset,
+                        () -> -spatialHatch.getMaxOffset(), spatialHatch::getMaxOffset, schemaWidgetSyncHandler))
                 .child(Text.lang("spatialingredients.gui.spatial_hatch.size").asWidget())
-                .child(vecInput("size", syncManager, this::getSize, this::setSize,
-                        () -> 1, this::getMaxSize)));
+                .child(vecInput("size", syncManager, spatialHatch::getAreaSize, spatialHatch::setAreaSize,
+                        () -> 1, spatialHatch::getMaxSize, schemaWidgetSyncHandler))
+                .child(new DynamicWidget<>().syncHandler(schemaWidgetSyncHandler)
+                        .widthRel(1f)
+                        .height(DEFAULT_CONTENT_HEIGHT)
+                        .background(GuiTextures.DISPLAY)
+                        .padding(2)));
     }
 
     private IWidget vecInput(String name, PanelSyncManager syncManager, Supplier<Vec3i> getter,
-                             Consumer<Vec3i> setter, IntSupplier min, IntSupplier max) {
+                             Consumer<Vec3i> setter, IntSupplier min, IntSupplier max,
+                             DynamicSyncHandler schemaWidgetSyncHandler) {
         Flow row = Flow.row().widthRel(1f).coverChildrenHeight();
         for (Direction.Axis axis : Direction.Axis.values()) {
             IntSyncValue value = new IntSyncValue(
                     () -> getter.get().get(axis),
                     v -> setter.accept(with(getter.get(), axis, v))).allowC2S();
             syncManager.syncValue(name + "_" + axis.getName(), value);
+            value.changeListener(() -> schemaWidgetSyncHandler.notifyUpdate(buf -> {}));
             row.child(GTMuiWidgets.createIntInputWithButtons(value, min, max).widthRel(1f / 3));
         }
         return row;
