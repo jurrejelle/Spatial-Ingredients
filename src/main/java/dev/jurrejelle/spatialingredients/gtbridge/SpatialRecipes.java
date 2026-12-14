@@ -2,11 +2,10 @@ package dev.jurrejelle.spatialingredients.gtbridge;
 
 import dev.jurrejelle.spatialingredients.SpatialIngredients;
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapability;
+import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 
-import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;

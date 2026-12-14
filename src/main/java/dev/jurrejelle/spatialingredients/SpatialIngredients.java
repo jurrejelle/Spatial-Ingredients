@@ -1,18 +1,19 @@
 package dev.jurrejelle.spatialingredients;
 
+import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapabilities;
 import dev.jurrejelle.spatialingredients.common.data.SpatialDatagen;
 import dev.jurrejelle.spatialingredients.common.data.SpatialMachines;
+import dev.jurrejelle.spatialingredients.gtbridge.SpatialRecipeTypes;
 
 import com.gregtechceu.gtceu.api.GTCEuAPI;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.material.event.MaterialEvent;
-import com.gregtechceu.gtceu.api.data.chemical.material.event.MaterialRegistryEvent;
 import com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 
-import dev.jurrejelle.spatialingredients.gtbridge.SpatialRecipeTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
@@ -41,10 +42,10 @@ public class SpatialIngredients {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
 
-        modEventBus.addListener(this::addMaterialRegistries);
         modEventBus.addListener(this::addMaterials);
         modEventBus.addListener(this::modifyMaterials);
 
+        modEventBus.addGenericListener(RecipeCapability.class, this::registerRecipeCapabilities);
         modEventBus.addGenericListener(GTRecipeType.class, this::registerRecipeTypes);
         modEventBus.addGenericListener(MachineDefinition.class, this::registerMachines);
         modEventBus.addGenericListener(SoundEntry.class, this::registerSounds);
@@ -53,8 +54,6 @@ public class SpatialIngredients {
         // If we want to use annotations to register event listeners,
         // we need to register our object like this!
         MinecraftForge.EVENT_BUS.register(this);
-
-        REGISTRATE.registerRegistrate();
     }
 
     public static void init() {
@@ -83,17 +82,6 @@ public class SpatialIngredients {
     }
 
     /**
-     * Create a material manager for your mod using GT's API.
-     * You MUST have this if you have custom materials.
-     * Remember to register them not to GT's namespace, but your own.
-     * 
-     * @param event
-     */
-    private void addMaterialRegistries(MaterialRegistryEvent event) {
-        GTCEuAPI.materialManager.createRegistry(SpatialIngredients.MOD_ID);
-    }
-
-    /**
      * You will also need this for registering custom materials
      * Call init() from your Material class(es) here
      * 
@@ -110,6 +98,15 @@ public class SpatialIngredients {
      */
     private void modifyMaterials(PostMaterialEvent event) {
         // CustomMaterials.modify();
+    }
+
+    /**
+     * Used to register your own new RecipeCapabilities.
+     *
+     * @param event
+     */
+    private void registerRecipeCapabilities(GTCEuAPI.RegisterEvent<ResourceLocation, RecipeCapability<?>> event) {
+        SpatialRecipeCapabilities.init(event);
     }
 
     /**

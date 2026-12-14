@@ -1,5 +1,8 @@
 {
-  "block.spatialingredients.spatial_hatch": "Spatial Hatch",
+  "machine.spatialingredients.large_spatial_reactor": "Large Spatial Reactor",
+  "machine.spatialingredients.spatial_hatch": "Spatial Hatch",
+  "recipe_capability.spatialingredients.spatial": "Spatial",
+  "recipe_type.spatialingredients.large_spatial_reactor": "Large Spatial Reactor",
   "spatialingredients.gui.spatial_hatch": "Spatial Hatch",
   "spatialingredients.gui.spatial_hatch.offset": "Offset:",
   "spatialingredients.gui.spatial_hatch.size": "Size:"

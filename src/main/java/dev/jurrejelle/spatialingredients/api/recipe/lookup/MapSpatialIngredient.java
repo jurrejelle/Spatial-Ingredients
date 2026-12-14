@@ -1,8 +1,8 @@
 package dev.jurrejelle.spatialingredients.api.recipe.lookup;
 
-import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
-
 import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
+
+import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 
 import java.util.Collections;
 import java.util.List;

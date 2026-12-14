@@ -1,17 +1,13 @@
 package dev.jurrejelle.spatialingredients.api.capability.recipe;
 
+import dev.jurrejelle.spatialingredients.SpatialIngredients;
 import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
 import dev.jurrejelle.spatialingredients.api.recipe.lookup.MapSpatialIngredient;
 
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import org.apache.commons.lang3.mutable.MutableInt;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -22,7 +18,7 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
     public final static SpatialRecipeCapability CAP = new SpatialRecipeCapability();
 
     protected SpatialRecipeCapability() {
-        super("spatial", 0x5E2129FF, false, 5, SpatialIngredient.Serializer.INSTANCE);
+        super(SpatialIngredients.id("spatial"), 0x5E2129FF, false, 5, SpatialIngredient.Serializer.INSTANCE);
     }
 
     @Override
@@ -33,7 +29,8 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
     @Override
     public @Nullable List<AbstractMapIngredient> getDefaultMapIngredient(Object ingredient) {
         List<AbstractMapIngredient> ingredients = new ObjectArrayList<>(1);
-        if (ingredient instanceof SpatialIngredient spatialIngredient) ingredients.add(new MapSpatialIngredient(spatialIngredient));
+        if (ingredient instanceof SpatialIngredient spatialIngredient)
+            ingredients.add(new MapSpatialIngredient(spatialIngredient));
         return ingredients;
     }
 
@@ -48,27 +45,5 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
         return true;
     }
 
-    @Override
-    public void addXEIInfo(WidgetGroup group, int xOffset, GTRecipe recipe, List<Content> contents, boolean perTick,
-                           boolean isInput, MutableInt yOffset) {
-        for (var stack : contents) {
-            // TODO: fix this when proper implemented
-            // spotless: off
-            /*
-             * var sterileIngredient = BlockStateRecipeCapability.CAP.of(stack.getContent());
-             * if (isInput) {
-             * group.addWidget(new LabelWidget(3 - xOffset, yOffset.addAndGet(10),
-             * LocalizationUtils.format("cosmiccore.recipe.sterile_in",
-             * sterileIngredient.getStacks()[0].getDisplayName().getString(),
-             * sterileIngredient.getStacks()[0].getAmount() + (perTick ? "/t" : ""))));
-             * } else {
-             * group.addWidget(new LabelWidget(3 - xOffset, yOffset.addAndGet(10),
-             * LocalizationUtils.format("cosmiccore.recipe.sterile_out",
-             * sterileIngredient.getStacks()[0].getDisplayName().getString(),
-             * sterileIngredient.getStacks()[0].getAmount() + (perTick ? "/t" : ""))));
-             * }
-             */
-            // spotless: on
-        }
-    }
+    // TODO: recipe viewer display
 }

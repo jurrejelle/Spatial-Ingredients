@@ -1,40 +1,47 @@
 package dev.jurrejelle.spatialingredients.api.machine.trait;
 
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.trait.ICapabilityTrait;
-import com.gregtechceu.gtceu.api.machine.trait.NotifiableRecipeHandlerTrait;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapability;
 import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
 import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
-import lombok.Getter;
+
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.machine.trait.ICapabilityTrait;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableRecipeHandlerTrait;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class NotifiableSpatialHatch extends NotifiableRecipeHandlerTrait<SpatialIngredient>
-        implements ICapabilityTrait {
+                                    implements ICapabilityTrait {
 
     @Getter
     public final IO handlerIO;
     @Getter
     public final IO capabilityIO;
 
-    public NotifiableSpatialHatch(MetaMachine machine, IO io) {
-        this(machine, io, io);
+    public NotifiableSpatialHatch(IO io) {
+        this(io, io);
     }
 
-    public NotifiableSpatialHatch(MetaMachine machine, IO handlerIO, IO capabilityIO) {
-        super(machine);
+    public NotifiableSpatialHatch(IO handlerIO, IO capabilityIO) {
+        super();
         this.handlerIO = handlerIO;
         this.capabilityIO = capabilityIO;
+    }
 
+    @Override
+    protected List<Class<?>> validMachineClasses() {
+        return List.of(SpatialHatchPartMachine.class);
     }
 
     @Override
@@ -42,39 +49,45 @@ public class NotifiableSpatialHatch extends NotifiableRecipeHandlerTrait<Spatial
         return (SpatialHatchPartMachine) super.getMachine();
     }
 
+    private BlockPos getTargetPos() {
+        return getBlockPos().relative(getMachine().getFrontFacing()).offset(getMachine().getTargetOffset());
+    }
+
     private SpatialIngredient getBlock() {
-        Level level = getMachine().getHolder().level();
+        Level level = getLevel();
         if (level == null) {
             return SpatialIngredient.EMPTY;
         }
-        BlockPos hatchPos = getMachine().getHolder().getCurrentPos();
-        BlockPos inFront = hatchPos.relative(getMachine().getFrontFacing()).offset(getMachine().getOffset());
-        return new SpatialIngredient(level.getBlockState(inFront));
+        return new SpatialIngredient(level.getBlockState(getTargetPos()));
     }
 
     private boolean consume() {
-        Level level = getMachine().getHolder().level();
-        BlockPos hatchPos = getMachine().getHolder().getCurrentPos();
-        BlockPos inFront = hatchPos.relative(getMachine().getFrontFacing()).offset(getMachine().getOffset());
-        return level.setBlockAndUpdate(inFront, Blocks.AIR.defaultBlockState());
+        Level level = getLevel();
+        if (level == null) {
+            return false;
+        }
+        return level.setBlockAndUpdate(getTargetPos(), Blocks.AIR.defaultBlockState());
     }
 
     private boolean place(SpatialIngredient ingredient) {
-        Level level = getMachine().getHolder().level();
-        BlockPos hatchPos = getMachine().getHolder().getCurrentPos();
-        BlockPos inFront = hatchPos.relative(getMachine().getFrontFacing()).offset(getMachine().getOffset());
-        return ingredient.place(level, inFront);
+        Level level = getLevel();
+        if (level == null) {
+            return false;
+        }
+        return ingredient.place(level, getTargetPos());
     }
 
     private boolean canPlace() {
-        Level level = getMachine().getHolder().level();
-        BlockPos hatchPos = getMachine().getHolder().getCurrentPos();
-        BlockPos inFront = hatchPos.relative(getMachine().getFrontFacing()).offset(getMachine().getOffset());
+        Level level = getLevel();
+        if (level == null) {
+            return false;
+        }
+        BlockPos target = getTargetPos();
         Vec3i size = getMachine().getSize();
         for (int x = 0; x < size.getX(); x++) {
             for (int y = 0; y < size.getY(); y++) {
                 for (int z = 0; z < size.getZ(); z++) {
-                    if (!level.getBlockState(inFront.offset(x, y, z)).canBeReplaced()) {
+                    if (!level.getBlockState(target.offset(x, y, z)).canBeReplaced()) {
                         return false;
                     }
                 }
@@ -84,7 +97,8 @@ public class NotifiableSpatialHatch extends NotifiableRecipeHandlerTrait<Spatial
     }
 
     @Override
-    public List<SpatialIngredient> handleRecipeInner(IO io, GTRecipe recipe, List<SpatialIngredient> left, boolean simulate) {
+    public List<SpatialIngredient> handleRecipeInner(IO io, @Nullable GTRecipe recipe, List<SpatialIngredient> left,
+                                                     boolean simulate) {
         if (io.support(IO.IN)) {
             SpatialIngredient block = getBlock();
             for (int i = 0; i < left.size(); i++) {
@@ -108,7 +122,7 @@ public class NotifiableSpatialHatch extends NotifiableRecipeHandlerTrait<Spatial
                 }
             }
         }
-        return left.isEmpty() ? null : left;
+        return left;
     }
 
     @Override

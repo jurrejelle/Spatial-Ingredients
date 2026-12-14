@@ -8,5 +8,6 @@ public class SpatialLangHandler {
         provider.add("spatialingredients.gui.spatial_hatch", "Spatial Hatch");
         provider.add("spatialingredients.gui.spatial_hatch.offset", "Offset:");
         provider.add("spatialingredients.gui.spatial_hatch.size", "Size:");
+        provider.add("recipe_capability.spatialingredients.spatial", "Spatial");
     }
 }
