@@ -1,63 +1,193 @@
 package dev.jurrejelle.spatialingredients.api.recipe.ingredient;
 
-import dev.jurrejelle.spatialingredients.SpatialIngredients;
-
 import com.gregtechceu.gtceu.api.recipe.content.IContentSerializer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.DataResult;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * A cuboid of block states, indexed {@code [x][y][z]} in world axes.
+ */
 public class SpatialIngredient {
 
     public static final SpatialIngredient EMPTY = new SpatialIngredient(Blocks.AIR.defaultBlockState());
 
-    public static final Codec<SpatialIngredient> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            BlockState.CODEC.fieldOf("blockstate").forGetter(SpatialIngredient::getBlockstate))
-            .apply(instance, SpatialIngredient::new));
+    public static final Codec<SpatialIngredient> CODEC = Codec.list(Codec.list(Codec.list(BlockState.CODEC)))
+            .fieldOf("blocks").codec()
+            .comapFlatMap(SpatialIngredient::fromLists, SpatialIngredient::toLists);
 
-    private BlockState getBlockstate() {
-        if (blockstate == null) {
-            SpatialIngredients.LOGGER.error("Tried to get null blockstate!");
-        }
-        return blockstate;
+    private final BlockState[][][] blocks;
+    private final Vec3i size;
+
+    public SpatialIngredient(BlockState state) {
+        this(new BlockState[][][] { { { state } } });
     }
 
-    private final BlockState blockstate;
-
-    public SpatialIngredient(BlockState blockstate) {
-        if (blockstate == null) {
-            SpatialIngredients.LOGGER.error("SpatialIngredient should never be initialized with null blockstate");
-            this.blockstate = Blocks.AIR.defaultBlockState();
-            return;
+    public SpatialIngredient(BlockState[][][] blocks) {
+        int sx = blocks.length;
+        int sy = sx == 0 ? 0 : blocks[0].length;
+        int sz = sy == 0 ? 0 : blocks[0][0].length;
+        if (sx == 0 || sy == 0 || sz == 0) {
+            throw new IllegalArgumentException("SpatialIngredient must be at least 1x1x1");
         }
-        this.blockstate = blockstate;
+        this.blocks = new BlockState[sx][sy][sz];
+        for (int x = 0; x < sx; x++) {
+            if (blocks[x].length != sy) throw new IllegalArgumentException("SpatialIngredient is not rectangular");
+            for (int y = 0; y < sy; y++) {
+                if (blocks[x][y].length != sz) {
+                    throw new IllegalArgumentException("SpatialIngredient is not rectangular");
+                }
+                for (int z = 0; z < sz; z++) {
+                    BlockState state = blocks[x][y][z];
+                    this.blocks[x][y][z] = state == null ? Blocks.AIR.defaultBlockState() : state;
+                }
+            }
+        }
+        this.size = new Vec3i(sx, sy, sz);
     }
 
-    public SpatialIngredient copy() {
-        Tag tag = CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow(false, SpatialIngredients.LOGGER::error);
-        return CODEC.decode(NbtOps.INSTANCE, tag).getOrThrow(false, SpatialIngredients.LOGGER::error).getFirst();
+    public static SpatialIngredient filled(Vec3i size, BlockState state) {
+        BlockState[][][] blocks = new BlockState[size.getX()][size.getY()][size.getZ()];
+        for (BlockState[][] plane : blocks) {
+            for (BlockState[] row : plane) {
+                Arrays.fill(row, state);
+            }
+        }
+        return new SpatialIngredient(blocks);
+    }
+
+    /** Reads the cuboid of {@code size} whose minimum corner is {@code origin}. */
+    public static SpatialIngredient fromLevel(Level level, BlockPos origin, Vec3i size) {
+        BlockState[][][] blocks = new BlockState[size.getX()][size.getY()][size.getZ()];
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    blocks[x][y][z] = level.getBlockState(pos.setWithOffset(origin, x, y, z));
+                }
+            }
+        }
+        return new SpatialIngredient(blocks);
     }
 
     public Vec3i getSize() {
-        return new Vec3i(1, 1, 1);
+        return size;
     }
 
-    public boolean place(Level level, BlockPos pos) {
-        return level.setBlockAndUpdate(pos, getBlockstate());
+    public BlockState get(int x, int y, int z) {
+        return blocks[x][y][z];
+    }
+
+    public SpatialIngredient copy() {
+        return this;
+    }
+
+    public boolean matches(Level level, BlockPos origin) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    if (!level.getBlockState(pos.setWithOffset(origin, x, y, z)).equals(blocks[x][y][z])) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    public boolean canPlace(Level level, BlockPos origin) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    if (blocks[x][y][z].isAir()) continue;
+                    if (!level.getBlockState(pos.setWithOffset(origin, x, y, z)).canBeReplaced()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    public void place(Level level, BlockPos origin) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    if (blocks[x][y][z].isAir()) continue;
+                    level.setBlockAndUpdate(pos.setWithOffset(origin, x, y, z), blocks[x][y][z]);
+                }
+            }
+        }
+    }
+
+    public void remove(Level level, BlockPos origin) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    if (blocks[x][y][z].isAir()) continue;
+                    level.setBlockAndUpdate(pos.setWithOffset(origin, x, y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    // Slop serialization helpers
+    private static DataResult<SpatialIngredient> fromLists(List<List<List<BlockState>>> lists) {
+        try {
+            BlockState[][][] blocks = new BlockState[lists.size()][][];
+            for (int x = 0; x < lists.size(); x++) {
+                List<List<BlockState>> plane = lists.get(x);
+                blocks[x] = new BlockState[plane.size()][];
+                for (int y = 0; y < plane.size(); y++) {
+                    blocks[x][y] = plane.get(y).toArray(BlockState[]::new);
+                }
+            }
+            return DataResult.success(new SpatialIngredient(blocks));
+        } catch (IllegalArgumentException e) {
+            return DataResult.error(e::getMessage);
+        }
+    }
+
+    private List<List<List<BlockState>>> toLists() {
+        List<List<List<BlockState>>> lists = new ArrayList<>(size.getX());
+        for (BlockState[][] plane : blocks) {
+            List<List<BlockState>> planeList = new ArrayList<>(size.getY());
+            for (BlockState[] row : plane) {
+                planeList.add(List.of(row));
+            }
+            lists.add(planeList);
+        }
+        return lists;
     }
 
     @Override
     public boolean equals(Object obj) {
         if (!(obj instanceof SpatialIngredient other)) return false;
-        return other.blockstate.equals(this.blockstate);
+        return Arrays.deepEquals(blocks, other.blocks);
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.deepHashCode(blocks);
+    }
+
+    @Override
+    public String toString() {
+        return "SpatialIngredient{" + size.getX() + "x" + size.getY() + "x" + size.getZ() + "}";
     }
 
     public static final class Serializer implements IContentSerializer<SpatialIngredient> {
@@ -68,6 +198,8 @@ public class SpatialIngredient {
         public SpatialIngredient of(Object o) {
             if (o instanceof BlockState state) {
                 return new SpatialIngredient(state);
+            } else if (o instanceof BlockState[][][] blocks) {
+                return new SpatialIngredient(blocks);
             } else if (o instanceof SpatialIngredient spatialIngredient) {
                 return spatialIngredient;
             }

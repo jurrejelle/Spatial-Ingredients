@@ -14,28 +14,42 @@ import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 
-import static com.gregtechceu.gtceu.api.GTValues.ZPM;
+import static com.gregtechceu.gtceu.api.GTValues.VNF;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.blocks;
 import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.CASING_PTFE_INERT;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.BATCH_MODE;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.OC_PERFECT_SUBTICK;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.ALL_TIERS;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.registerTieredMachines;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.OVERLAY_ITEM_HATCH_INPUT;
+import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.OVERLAY_ITEM_HATCH_OUTPUT;
 import static dev.jurrejelle.spatialingredients.SpatialIngredients.REGISTRATE;
 
 public class SpatialMachines {
 
-    public static final MachineDefinition SPATIAL_HATCH = REGISTRATE
-            .machine("spatial_hatch", (info) -> new SpatialHatchPartMachine(info, ZPM, IO.IN))
-            .langValue("Spatial Hatch")
-            .rotationState(RotationState.ALL)
-            .tier(ZPM)
-            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-            .colorOverlayTieredHullModel(GTCEu.id("block/overlay/machine/overlay_pipe_in_emissive"), null,
-                    GTCEu.id("block/overlay/machine/" + OVERLAY_ITEM_HATCH_INPUT))
-            .abilities(SpatialPartAbility.SPATIAL_HATCH)
-            .register();
+    public static final MachineDefinition[] SPATIAL_INPUT_HATCH = registerSpatialHatches("spatial_input_hatch",
+            "Spatial Input Hatch", IO.IN, OVERLAY_ITEM_HATCH_INPUT, "overlay_pipe_in_emissive");
+
+    public static final MachineDefinition[] SPATIAL_OUTPUT_HATCH = registerSpatialHatches("spatial_output_hatch",
+            "Spatial Output Hatch", IO.OUT, OVERLAY_ITEM_HATCH_OUTPUT, "overlay_pipe_out_emissive");
+
+    private static MachineDefinition[] registerSpatialHatches(String name, String displayName, IO io, String overlay,
+                                                              String emissiveOverlay) {
+        return registerTieredMachines(REGISTRATE, name,
+                (info, tier) -> new SpatialHatchPartMachine(info, tier, io),
+                (tier, builder) -> builder
+                        .langValue(VNF[tier] + " " + displayName)
+                        .rotationState(RotationState.ALL)
+                        .modelProperty(GTMachineModelProperties.IS_FORMED, false)
+                        .colorOverlayTieredHullModel(GTCEu.id("block/overlay/machine/" + overlay),
+                                GTCEu.id("block/overlay/machine/overlay_pipe"),
+                                GTCEu.id("block/overlay/machine/" + emissiveOverlay))
+                        .abilities(SpatialPartAbility.SPATIAL_HATCH)
+                        .register(),
+                ALL_TIERS);
+    }
 
     public static final MultiblockMachineDefinition LARGE_SPATIAL_REACTOR = REGISTRATE
             .multiblock("large_spatial_reactor", WorkableElectricMultiblockMachine::new)
@@ -49,15 +63,12 @@ public class SpatialMachines {
                         .and(Predicates.autoAbilities(true, false, false))
                         .and(Predicates.abilities(SpatialPartAbility.SPATIAL_HATCH));
                 return MultiblockPatternBuilder.start(FRONT, UP, LEFT)
-                        .slice("XXX", "XCX", "XXX")
-                        .slice("XCX", "CPC", "XCX")
+                        .slice("XXX", "XXX", "XXX")
+                        .slice("XXX", "XPX", "XXX")
                         .slice("XXX", "XSX", "XXX")
                         .where('S', Predicates.controller(definition))
                         .where('X', casing.and(abilities))
                         .where('P', blocks(CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
-                        .where('C', Predicates.heatingCoils().setExactLimit(1)
-                                .and(abilities)
-                                .and(casing))
                         .build();
             })
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_inert_ptfe"),

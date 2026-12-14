@@ -40,9 +40,14 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
         return super.compressIngredients(ingredients);
     }
 
+    /**
+     * Not a lookup filter: a hatch can't list its contents up front, since what it holds depends on the size of the
+     * recipe's ingredient (any cuboid that fits in its working area). Recipes are found through their other inputs,
+     * and the spatial input is then checked by the handler.
+     */
     @Override
     public boolean isRecipeSearchFilter() {
-        return true;
+        return false;
     }
 
     // TODO: recipe viewer display

@@ -15,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import lombok.Getter;
@@ -89,13 +88,22 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
      * faces the area extends away from the machine, on the other two axes it is centered on {@link #getAnchorPos()}.
      */
     public BoundingBox getWorkingArea() {
+        return getArea(areaSize);
+    }
+
+    /**
+     * Where a cuboid of {@code size} sits inside the working area, positioned the same way the working area is:
+     * extending away from the machine along its facing axis, centered on {@link #getAnchorPos()} on the other two.
+     * For any size that {@link #supports} it is contained in {@link #getWorkingArea()}.
+     */
+    public BoundingBox getArea(Vec3i size) {
         BlockPos anchor = getAnchorPos();
         Direction facing = getMachine().getFrontFacing();
         int[] min = new int[3];
         int[] max = new int[3];
         for (Direction.Axis axis : Direction.Axis.values()) {
             int start = anchor.get(axis);
-            int extent = areaSize.get(axis) - 1;
+            int extent = size.get(axis) - 1;
             int i = axis.ordinal();
             if (axis == facing.getAxis()) {
                 // grow away from the machine
@@ -111,73 +119,32 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
         return new BoundingBox(min[0], min[1], min[2], max[0], max[1], max[2]);
     }
 
-    private BlockPos getTargetPos() {
-        return getAnchorPos();
-    }
-
-    private SpatialIngredient getBlock() {
-        Level level = getLevel();
-        if (level == null) {
-            return SpatialIngredient.EMPTY;
-        }
-        return new SpatialIngredient(level.getBlockState(getTargetPos()));
-    }
-
-    private boolean consume() {
-        Level level = getLevel();
-        if (level == null) {
-            return false;
-        }
-        return level.setBlockAndUpdate(getTargetPos(), Blocks.AIR.defaultBlockState());
-    }
-
-    private boolean place(SpatialIngredient ingredient) {
-        Level level = getLevel();
-        if (level == null) {
-            return false;
-        }
-        return ingredient.place(level, getTargetPos());
-    }
-
-    private boolean canPlace() {
-        Level level = getLevel();
-        if (level == null) {
-            return false;
-        }
-        BoundingBox area = getWorkingArea();
-        for (BlockPos pos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(),
-                area.maxX(), area.maxY(), area.maxZ())) {
-            if (!level.getBlockState(pos).canBeReplaced()) {
-                return false;
-            }
-        }
-        return true;
+    private BlockPos getOrigin(Vec3i size) {
+        BoundingBox box = getArea(size);
+        return new BlockPos(box.minX(), box.minY(), box.minZ());
     }
 
     @Override
     public List<SpatialIngredient> handleRecipeInner(IO io, @Nullable GTRecipe recipe, List<SpatialIngredient> left,
                                                      boolean simulate) {
-        if (io.support(IO.IN)) {
-            SpatialIngredient block = getBlock();
-            for (int i = 0; i < left.size(); i++) {
-                SpatialIngredient recipeBlock = left.get(i);
-                if (recipeBlock.equals(block)) {
-                    if (simulate || consume()) {
-                        left.remove(i);
-                        break;
-                    }
-                }
-            }
+        Level level = getLevel();
+        if (level == null) {
+            return left;
         }
-        if (io.support(IO.OUT) && canPlace()) {
-            for (int i = 0; i < left.size(); i++) {
-                SpatialIngredient recipeBlock = left.get(i);
-                if (supports(recipeBlock.getSize())) {
-                    if (simulate || place(recipeBlock)) {
-                        left.remove(i);
-                        break;
-                    }
-                }
+        // one ingredient per hatch per recipe run
+        for (int i = 0; i < left.size(); i++) {
+            SpatialIngredient ingredient = left.get(i);
+            if (!supports(ingredient.getSize())) continue;
+            BlockPos origin = getOrigin(ingredient.getSize());
+            if (io == IO.IN && ingredient.matches(level, origin)) {
+                if (!simulate) ingredient.remove(level, origin);
+                left.remove(i);
+                break;
+            }
+            if (io == IO.OUT && ingredient.canPlace(level, origin)) {
+                if (!simulate) ingredient.place(level, origin);
+                left.remove(i);
+                break;
             }
         }
         return left;
@@ -185,7 +152,11 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
 
     @Override
     public @NotNull List<Object> getContents() {
-        return List.of(getBlock());
+        Level level = getLevel();
+        if (level == null) {
+            return List.of();
+        }
+        return List.of(SpatialIngredient.fromLevel(level, getOrigin(areaSize), areaSize));
     }
 
     @Override

@@ -6,6 +6,7 @@ import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient
 
 import com.gregtechceu.gtceu.api.GTValues;
 
+import net.minecraft.core.Vec3i;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -22,6 +23,35 @@ public class SpatialRecipes {
                 .inputItems(Items.STONE)
                 .input(SpatialRecipeCapability.CAP, new SpatialIngredient(Blocks.DIRT.defaultBlockState()))
                 .outputItems(Items.COBBLESTONE)
+                .duration(100)
+                .EUt(GTValues.VA[GTValues.LV])
+                .save(provider);
+
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                SpatialIngredients.id("test_cube"))
+                .inputItems(Items.STONE)
+                .input(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.COBBLESTONE.defaultBlockState()))
+                .outputItems(Items.DIAMOND)
+                .duration(100)
+                .EUt(GTValues.VA[GTValues.LV])
+                .save(provider);
+
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                        SpatialIngredients.id("test_place"))
+                .inputItems(Items.COBBLESTONE)
+                .output(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(3, 1, 3), Blocks.STONE.defaultBlockState()))
+                .duration(100)
+                .EUt(GTValues.VA[GTValues.LV])
+                .save(provider);
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                        SpatialIngredients.id("test_io"))
+                .inputItems(Items.COAL)
+                .input(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.COBBLESTONE.defaultBlockState()))
+                .output(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.STONE.defaultBlockState()))
                 .duration(100)
                 .EUt(GTValues.VA[GTValues.LV])
                 .save(provider);

@@ -56,7 +56,8 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
     }
 
     public int getMaxSize() {
-        return getTier();
+        // at least 1, so the ULV hatch still works on a single block
+        return Math.max(1, getTier());
     }
 
     // GUI
@@ -81,6 +82,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
             });
             return new SchemaWidget(renderer).full();
         });
+        schemaWidgetSyncHandler.notifyUpdate(buf -> {});
         mainWidget.child(Flow.column()
                 .widthRel(1f)
                 .coverChildrenHeight()
