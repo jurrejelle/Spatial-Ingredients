@@ -1,0 +1,73 @@
+site_name: Spatial Ingredients Docs
+site_url: https://jurrejelle.github.io/Spatial-Ingredients/
+
+repo_name: Spatial Ingredients
+repo_url: https://github.com/jurrejelle/Spatial-Ingredients
+edit_uri: blob/main/docs/content/
+
+docs_dir: content
+
+theme:
+  name: material
+  icon:
+    logo: material/cube-scan
+    repo: fontawesome/brands/github
+  palette:
+    # Palette toggle for light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Palette toggle for dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.indexes
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.top
+    - toc.follow
+    - content.code.annotate
+    - content.action.view
+
+plugins:
+  - search
+  - awesome-pages
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/jurrejelle/Spatial-Ingredients
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - md_in_html
+  - pymdownx.betterem
+  - pymdownx.caret:
+      insert: false
+  - pymdownx.tilde:
+      delete: false
+  - pymdownx.superfences
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
