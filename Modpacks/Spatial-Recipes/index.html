@@ -706,8 +706,12 @@ at the block in the F3 screen to see its state.</p>
 <p>In Java, <code>SpatialIngredient.filled(size, state)</code> makes a cuboid of a single block state.</p>
 <h2 id="things-to-keep-in-mind">Things to Keep in Mind</h2>
 <ul>
-<li>The pattern uses world axes and doesn't rotate with the hatch or the multiblock</li>
-<li>Inputs match exact block states, and air in the pattern must be air in the world</li>
+<li>Inputs can face north, east, south or west and can be mirrored, and their block states turn with them. They can't be
+  upside down. If a structure isn't square, the size of the hatch has to be turned too: a 3x2x5 pattern also matches as
+  5x2x3</li>
+<li>Two recipes with inputs that are rotated or mirrored versions of each other match the same structure</li>
+<li>Outputs are always placed in the direction of the pattern</li>
+<li>Inputs match exact block states apart from being rotated or mirrored, and air in the pattern must be air in the world</li>
 <li>In outputs, air is skipped, so whatever is there stays in place</li>
 <li>Block entity data isn't checked or placed</li>
 <li>Each hatch handles one spatial ingredient per recipe run</li>
