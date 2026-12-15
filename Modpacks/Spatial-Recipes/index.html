@@ -477,10 +477,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#creating-an-ingredient" class="md-nav__link">
+  <a href="#building-an-ingredient" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Creating an Ingredient
+        Building an Ingredient
       
     </span>
   </a>
@@ -569,10 +569,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#creating-an-ingredient" class="md-nav__link">
+  <a href="#building-an-ingredient" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Creating an Ingredient
+        Building an Ingredient
       
     </span>
   </a>
@@ -621,55 +621,89 @@
 <h1 id="spatial-recipes">Spatial Recipes</h1>
 <p>A spatial ingredient is a cuboid of block states. It's added to a recipe through <code>SpatialRecipeCapability.CAP</code>, and can be
 an input, an output, or both.</p>
-<div class="highlight"><span class="filename">AddonRecipes.java</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">SpatialRecipeTypes</span><span class="p">.</span><span class="na">LARGE_SPATIAL_RECIPES</span><span class="p">.</span><span class="na">recipeBuilder</span><span class="p">(</span><span class="n">MyAddon</span><span class="p">.</span><span class="na">id</span><span class="p">(</span><span class="s">"compress_cobblestone"</span><span class="p">))</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">        </span><span class="p">.</span><span class="na">input</span><span class="p">(</span><span class="n">SpatialRecipeCapability</span><span class="p">.</span><span class="na">CAP</span><span class="p">,</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">                </span><span class="n">SpatialIngredient</span><span class="p">.</span><span class="na">filled</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">Vec3i</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">Blocks</span><span class="p">.</span><span class="na">COBBLESTONE</span><span class="p">.</span><span class="na">defaultBlockState</span><span class="p">()))</span><span class="w"> </span><span class="c1">// (1)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">        </span><span class="p">.</span><span class="na">outputItems</span><span class="p">(</span><span class="n">Items</span><span class="p">.</span><span class="na">DIAMOND</span><span class="p">)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">        </span><span class="p">.</span><span class="na">duration</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="p">.</span><span class="na">EUt</span><span class="p">(</span><span class="n">GTValues</span><span class="p">.</span><span class="na">VA</span><span class="o">[</span><span class="n">GTValues</span><span class="p">.</span><span class="na">LV</span><span class="o">]</span><span class="p">)</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="n">provider</span><span class="p">);</span>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">JavaScript</label><label for="__tabbed_1_2">Java</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><span class="filename">compress_gate.js</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nx">ServerEvents</span><span class="p">.</span><span class="nx">recipes</span><span class="p">(</span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">gate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">SpatialIngredientBuilder</span><span class="p">.</span><span class="nx">start</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">        </span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="s1">'S S'</span><span class="p">,</span><span class="w"> </span><span class="s1">'S S'</span><span class="p">,</span><span class="w"> </span><span class="s1">'LLL'</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="s1">'S S'</span><span class="p">,</span><span class="w"> </span><span class="s1">'SGS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'LLL'</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">        </span><span class="p">.</span><span class="nx">where</span><span class="p">(</span><span class="s1">'S'</span><span class="p">,</span><span class="w"> </span><span class="s1">'minecraft:stone_bricks'</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="p">.</span><span class="nx">where</span><span class="p">(</span><span class="s1">'G'</span><span class="p">,</span><span class="w"> </span><span class="s1">'minecraft:glowstone'</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="p">.</span><span class="nx">where</span><span class="p">(</span><span class="s1">'L'</span><span class="p">,</span><span class="w"> </span><span class="s1">'minecraft:oak_log[axis=x]'</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">        </span><span class="p">.</span><span class="nx">build</span><span class="p">()</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">recipes</span><span class="p">.</span><span class="nx">spatialingredients</span><span class="p">.</span><span class="nx">large_spatial_reactor</span><span class="p">(</span><span class="s1">'kubejs:compress_gate'</span><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">        </span><span class="p">.</span><span class="nx">input</span><span class="p">(</span><span class="nx">SpatialRecipeCapability</span><span class="p">.</span><span class="nx">CAP</span><span class="p">,</span><span class="w"> </span><span class="nx">gate</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">        </span><span class="p">.</span><span class="nx">itemOutputs</span><span class="p">(</span><span class="s1">'minecraft:diamond'</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="p">.</span><span class="nx">duration</span><span class="p">(</span><span class="mf">100</span><span class="p">)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">        </span><span class="p">.</span><span class="nx">EUt</span><span class="p">(</span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">VA</span><span class="p">[</span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">LV</span><span class="p">])</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">})</span>
 </code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><span class="filename">AddonRecipes.java</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">SpatialIngredient</span><span class="w"> </span><span class="n">gate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SpatialIngredientBuilder</span><span class="p">.</span><span class="na">start</span><span class="p">()</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">        </span><span class="p">.</span><span class="na">slice</span><span class="p">(</span><span class="s">"S S"</span><span class="p">,</span><span class="w"> </span><span class="s">"S S"</span><span class="p">,</span><span class="w"> </span><span class="s">"LLL"</span><span class="p">)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="p">.</span><span class="na">slice</span><span class="p">(</span><span class="s">"S S"</span><span class="p">,</span><span class="w"> </span><span class="s">"SGS"</span><span class="p">,</span><span class="w"> </span><span class="s">"LLL"</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="p">.</span><span class="na">where</span><span class="p">(</span><span class="sc">'S'</span><span class="p">,</span><span class="w"> </span><span class="n">Blocks</span><span class="p">.</span><span class="na">STONE_BRICKS</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">        </span><span class="p">.</span><span class="na">where</span><span class="p">(</span><span class="sc">'G'</span><span class="p">,</span><span class="w"> </span><span class="n">Blocks</span><span class="p">.</span><span class="na">GLOWSTONE</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span><span class="p">.</span><span class="na">where</span><span class="p">(</span><span class="sc">'L'</span><span class="p">,</span><span class="w"> </span><span class="n">Blocks</span><span class="p">.</span><span class="na">OAK_LOG</span><span class="p">.</span><span class="na">defaultBlockState</span><span class="p">().</span><span class="na">setValue</span><span class="p">(</span><span class="n">RotatedPillarBlock</span><span class="p">.</span><span class="na">AXIS</span><span class="p">,</span><span class="w"> </span><span class="n">Direction</span><span class="p">.</span><span class="na">Axis</span><span class="p">.</span><span class="na">X</span><span class="p">))</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">SpatialRecipeTypes</span><span class="p">.</span><span class="na">LARGE_SPATIAL_RECIPES</span><span class="p">.</span><span class="na">recipeBuilder</span><span class="p">(</span><span class="n">MyAddon</span><span class="p">.</span><span class="na">id</span><span class="p">(</span><span class="s">"compress_gate"</span><span class="p">))</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="p">.</span><span class="na">input</span><span class="p">(</span><span class="n">SpatialRecipeCapability</span><span class="p">.</span><span class="na">CAP</span><span class="p">,</span><span class="w"> </span><span class="n">gate</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="p">.</span><span class="na">outputItems</span><span class="p">(</span><span class="n">Items</span><span class="p">.</span><span class="na">DIAMOND</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="p">.</span><span class="na">duration</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">        </span><span class="p">.</span><span class="na">EUt</span><span class="p">(</span><span class="n">GTValues</span><span class="p">.</span><span class="na">VA</span><span class="o">[</span><span class="n">GTValues</span><span class="p">.</span><span class="na">LV</span><span class="o">]</span><span class="p">)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">        </span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="n">provider</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+</div>
 <ol>
 <li>Use <code>.output(...)</code> with the same arguments to place the blocks instead.</li>
 </ol>
-<h2 id="creating-an-ingredient">Creating an Ingredient</h2>
+<h2 id="building-an-ingredient">Building an Ingredient</h2>
+<p><code>SpatialIngredientBuilder</code> works like the pattern of a multiblock, but with directions in the world:</p>
+<ul>
+<li>Each <code>.slice(...)</code> is one block further south (+Z)</li>
+<li>The strings in a slice go from bottom to top (+Y)</li>
+<li>The characters in a string go from west to east (+X)</li>
+</ul>
+<p>All slices must have the same size. Every character needs a <code>.where(...)</code>, except for the space, which is air.</p>
+<p><code>.where(...)</code> takes one exact block or block state. Tags and lists of blocks don't work. In JavaScript, it can be:</p>
 <table>
 <thead>
 <tr>
-<th>Code</th>
+<th>Value</th>
 <th>Result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>new SpatialIngredient(state)</code></td>
-<td>A single block</td>
+<td><code>'minecraft:oak_log'</code></td>
+<td>The default state of the block</td>
 </tr>
 <tr>
-<td><code>SpatialIngredient.filled(size, state)</code></td>
-<td>A cuboid filled with one block state</td>
+<td><code>'minecraft:oak_log[axis=x]'</code></td>
+<td>A specific block state</td>
 </tr>
 <tr>
-<td><code>new SpatialIngredient(blocks)</code></td>
-<td>A <code>BlockState[][][]</code>, indexed as <code>[x][y][z]</code></td>
+<td><code>Blocks.OAK_LOG</code></td>
+<td>The default state of the block</td>
+</tr>
+<tr>
+<td><code>Blocks.OAK_LOG.defaultBlockState()</code></td>
+<td>A <code>BlockState</code></td>
 </tr>
 </tbody>
 </table>
-<p>The array must be rectangular and at least 1x1x1. <code>null</code> counts as air.</p>
-<details class="example">
-<summary>A log on top of two stone blocks</summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">BlockState</span><span class="w"> </span><span class="n">stone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Blocks</span><span class="p">.</span><span class="na">STONE</span><span class="p">.</span><span class="na">defaultBlockState</span><span class="p">();</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">BlockState</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Blocks</span><span class="p">.</span><span class="na">OAK_LOG</span><span class="p">.</span><span class="na">defaultBlockState</span><span class="p">();</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">SpatialIngredient</span><span class="w"> </span><span class="n">pillar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SpatialIngredient</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">BlockState</span><span class="o">[][][]</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="c1">// x = 0</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">                </span><span class="p">{</span><span class="w"> </span><span class="n">stone</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// y = 0</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">                </span><span class="p">{</span><span class="w"> </span><span class="n">stone</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// y = 1</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">                </span><span class="p">{</span><span class="w"> </span><span class="n">log</span><span class="w"> </span><span class="p">}</span><span class="w">    </span><span class="c1">// y = 2</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">});</span>
-</code></pre></div>
-</details>
+<div class="admonition warning">
+<p class="admonition-title">Block states must match exactly</p>
+<p>Leaves change their <code>distance</code> near logs, and fences, stairs and walls change when they connect to other blocks. Look
+at the block in the F3 screen to see its state.</p>
+</div>
+<p>In Java, <code>SpatialIngredient.filled(size, state)</code> makes a cuboid of a single block state.</p>
 <h2 id="things-to-keep-in-mind">Things to Keep in Mind</h2>
 <ul>
 <li>The pattern uses world axes and doesn't rotate with the hatch or the multiblock</li>
