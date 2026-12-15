@@ -14,11 +14,8 @@ import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.viewport.ModularGuiContext;
-import brachy.modularui.theme.WidgetThemeEntry;
 import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.SchemaWidget;
-import com.mojang.blaze3d.platform.Lighting;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -45,13 +42,6 @@ public class SpatialSlotWidget extends ButtonWidget<SpatialSlotWidget> {
     public void setIngredient(SpatialIngredient ingredient) {
         this.ingredient = ingredient;
         setEnabled(true);
-    }
-
-    @Override
-    public void drawOverlay(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
-        // otherwise the grass block is only shaded if an item was drawn before it
-        Lighting.setupFor3DItems();
-        super.drawOverlay(context, widgetTheme);
     }
 
     private void openSchema() {
