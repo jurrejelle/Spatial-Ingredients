@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.machine.trait.ICapabilityTrait;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableRecipeHandlerTrait;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,11 +43,13 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
     /** Offset of the working area from the block in front of the machine, in world axes. */
     @Getter
     @SaveField
+    @SyncToClient
     private BlockPos targetOffset = BlockPos.ZERO;
 
     /** Size of the working area, in world axes. */
     @Getter
     @SaveField
+    @SyncToClient
     private BlockPos areaSize;
 
     private boolean updateScheduled = false;
@@ -66,11 +69,13 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
 
     public void setTargetOffset(Vec3i newOffset) {
         targetOffset = new BlockPos(clamp(newOffset, -maxOffset, maxOffset));
+        syncDataHolder.markClientSyncFieldDirty("targetOffset");
         scheduleUpdate();
     }
 
     public void setAreaSize(Vec3i newSize) {
         areaSize = new BlockPos(clamp(newSize, 1, maxSize));
+        syncDataHolder.markClientSyncFieldDirty("areaSize");
         scheduleUpdate();
     }
 

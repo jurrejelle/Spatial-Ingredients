@@ -1,6 +1,7 @@
 package dev.jurrejelle.spatialingredients.common.data;
 
 import dev.jurrejelle.spatialingredients.api.machine.part.SpatialPartAbility;
+import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialAreaRender;
 import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
 import dev.jurrejelle.spatialingredients.gtbridge.SpatialRecipeTypes;
 
@@ -25,6 +26,7 @@ import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.ALL_TIER
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.registerTieredMachines;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.OVERLAY_ITEM_HATCH_INPUT;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.OVERLAY_ITEM_HATCH_OUTPUT;
+import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.createColorOverlayTieredHullMachineModel;
 import static dev.jurrejelle.spatialingredients.SpatialIngredients.REGISTRATE;
 
 public class SpatialMachines {
@@ -43,9 +45,13 @@ public class SpatialMachines {
                         .langValue(VNF[tier] + " " + displayName)
                         .rotationState(RotationState.ALL)
                         .modelProperty(GTMachineModelProperties.IS_FORMED, false)
-                        .colorOverlayTieredHullModel(GTCEu.id("block/overlay/machine/" + overlay),
+                        .modelProperty(GTMachineModelProperties.IS_PAINTED, false)
+                        .model(createColorOverlayTieredHullMachineModel(
+                                GTCEu.id("block/overlay/machine/" + overlay),
                                 GTCEu.id("block/overlay/machine/overlay_pipe"),
                                 GTCEu.id("block/overlay/machine/" + emissiveOverlay))
+                                .andThen(b -> b.addDynamicRenderer(SpatialAreaRender::new)))
+                        .hasBER(true)
                         .abilities(SpatialPartAbility.SPATIAL_HATCH)
                         .register(),
                 ALL_TIERS);

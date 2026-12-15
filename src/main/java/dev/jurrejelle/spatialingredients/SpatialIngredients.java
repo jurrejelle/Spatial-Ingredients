@@ -1,6 +1,7 @@
 package dev.jurrejelle.spatialingredients;
 
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapabilities;
+import dev.jurrejelle.spatialingredients.client.SpatialClient;
 import dev.jurrejelle.spatialingredients.common.data.SpatialDatagen;
 import dev.jurrejelle.spatialingredients.common.data.SpatialMachines;
 import dev.jurrejelle.spatialingredients.gtbridge.SpatialRecipeTypes;
@@ -23,6 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -58,6 +60,9 @@ public class SpatialIngredients {
 
     public static void init() {
         SpatialDatagen.init();
+        if (FMLEnvironment.dist.isClient()) {
+            SpatialClient.init();
+        }
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

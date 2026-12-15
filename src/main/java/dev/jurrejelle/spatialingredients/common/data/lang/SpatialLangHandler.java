@@ -8,6 +8,8 @@ public class SpatialLangHandler {
         provider.add("spatialingredients.gui.spatial_hatch", "Spatial Hatch");
         provider.add("spatialingredients.gui.spatial_hatch.offset", "Offset:");
         provider.add("spatialingredients.gui.spatial_hatch.size", "Size:");
+        provider.add("spatialingredients.gui.spatial_hatch.show_area.enabled", "Showing area in world");
+        provider.add("spatialingredients.gui.spatial_hatch.show_area.disabled", "Not showing area in world");
         provider.add("recipe_capability.spatialingredients.spatial", "Spatial");
     }
 }

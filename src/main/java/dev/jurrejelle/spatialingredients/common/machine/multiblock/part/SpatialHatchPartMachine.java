@@ -1,36 +1,43 @@
 package dev.jurrejelle.spatialingredients.common.machine.multiblock.part;
 
 import dev.jurrejelle.spatialingredients.api.machine.trait.NotifiableSpatialHandler;
+import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialAreaRender;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.drawable.SchemaRenderer;
 import brachy.modularui.drawable.schema.ArraySchema;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
+import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.DynamicSyncHandler;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.SchemaWidget;
+import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -46,6 +53,12 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
 
     @Getter
     private final NotifiableSpatialHandler spatialHatch;
+
+    /** Whether the working area is outlined in the world. */
+    @Getter
+    @SaveField
+    @SyncToClient
+    private boolean showArea = false;
 
     public SpatialHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io) {
         super(info, tier, io);
@@ -67,7 +80,25 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
         spatialHatch.scheduleUpdate();
     }
 
+    public void setShowArea(boolean showArea) {
+        this.showArea = showArea;
+        syncDataHolder.markClientSyncFieldDirty("showArea");
+    }
+
     // GUI
+    @Override
+    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        BooleanSyncValue showAreaValue = new BooleanSyncValue(this::isShowArea, this::setShowArea).allowC2S();
+        return MachineUIPanelBuilder.panelBuilder(this)
+                .rightConfigurators(configurators -> configurators.child(new ToggleButton()
+                        .value(showAreaValue)
+                        .overlay(new ItemDrawable(Items.ENDER_EYE))
+                        .tooltipAutoUpdate(true)
+                        .tooltipBuilder(tooltip -> tooltip.addLine(Text.lang(showAreaValue.getBoolValue() ?
+                                "spatialingredients.gui.spatial_hatch.show_area.enabled" :
+                                "spatialingredients.gui.spatial_hatch.show_area.disabled")))));
+    }
+
     @Override
     public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
                             UISettings settings) {
@@ -121,8 +152,6 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
 
     private static class SpatialAreaRenderer extends SchemaRenderer {
 
-        private static final double OUTLINE_MARGIN = 0.01;
-
         private final BoundingBox area;
 
         private SpatialAreaRenderer(Level level, BoundingBox area) {
@@ -136,10 +165,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
         protected void drawAdditional(PoseStack pose) {
             super.drawAdditional(pose);
             MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-            double e = OUTLINE_MARGIN;
-            LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()),
-                    -e, -e, -e, area.getXSpan() + e, area.getYSpan() + e, area.getZSpan() + e,
-                    1f, 0f, 0f, 1f);
+            SpatialAreaRender.renderOutline(pose, buffers, area);
             buffers.endBatch(RenderType.lines());
         }
     }
