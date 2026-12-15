@@ -41,7 +41,6 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
         return super.compressIngredients(ingredients);
     }
 
-
     @Override
     public boolean isRecipeSearchFilter() {
         return true;

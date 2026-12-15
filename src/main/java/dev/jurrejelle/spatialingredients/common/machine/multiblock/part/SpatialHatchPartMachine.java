@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import brachy.modularui.api.drawable.Text;
@@ -32,6 +33,7 @@ import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.SchemaWidget;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
+import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
 
 import java.util.function.Consumer;
@@ -73,19 +75,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
             if (!psm.isClient()) {
                 return new EmptyWidget();
             }
-            BoundingBox area = spatialHatch.getWorkingArea();
-            BlockPos vec1 = new BlockPos(area.minX(), area.minY(), area.minZ());
-            BlockPos vec2 = new BlockPos(area.maxX(), area.maxY(), area.maxZ());
-            SchemaRenderer renderer = new SchemaRenderer(ArraySchema.of(getLevel(), vec1, vec2));
-            renderer.renderAdditional(pose -> {
-                MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-                double e = 0.01;
-                LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()),
-                        -e, -e, -e, area.getXSpan() + e, area.getYSpan() + e, area.getZSpan() + e,
-                        1f, 0f, 0f, 1f);
-                buffers.endBatch(RenderType.lines());
-            });
-            return new SchemaWidget(renderer).full();
+            return new SchemaWidget(new SpatialAreaRenderer(getLevel(), spatialHatch.getWorkingArea())).full();
         });
         schemaWidgetSyncHandler.notifyUpdate(buf -> {});
         mainWidget.child(Flow.column()
@@ -127,5 +117,30 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
             case Y -> new Vec3i(vec.getX(), value, vec.getZ());
             case Z -> new Vec3i(vec.getX(), vec.getY(), value);
         };
+    }
+
+    private static class SpatialAreaRenderer extends SchemaRenderer {
+
+        private static final double OUTLINE_MARGIN = 0.01;
+
+        private final BoundingBox area;
+
+        private SpatialAreaRenderer(Level level, BoundingBox area) {
+            super(ArraySchema.of(level,
+                    new BlockPos(area.minX(), area.minY(), area.minZ()),
+                    new BlockPos(area.maxX(), area.maxY(), area.maxZ())));
+            this.area = area;
+        }
+
+        @Override
+        protected void drawAdditional(PoseStack pose) {
+            super.drawAdditional(pose);
+            MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+            double e = OUTLINE_MARGIN;
+            LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()),
+                    -e, -e, -e, area.getXSpan() + e, area.getYSpan() + e, area.getZSpan() + e,
+                    1f, 0f, 0f, 1f);
+            buffers.endBatch(RenderType.lines());
+        }
     }
 }
