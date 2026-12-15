@@ -488,6 +488,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#copying-blocks-from-the-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copying Blocks From the World
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#things-to-keep-in-mind" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -573,6 +584,17 @@
     <span class="md-ellipsis">
       
         Building an Ingredient
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copying-blocks-from-the-world" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copying Blocks From the World
       
     </span>
   </a>
@@ -671,7 +693,7 @@ an input, an output, or both.</p>
 <li>The characters in a string go from west to east (+X)</li>
 </ul>
 <p>All slices must have the same size. Every character needs a <code>.where(...)</code>, except for the space, which is air.</p>
-<p><code>.where(...)</code> takes one exact block or block state. Tags and lists of blocks don't work. In JavaScript, it can be:</p>
+<p><code>.where(...)</code> takes one exact block or block state. Tags and lists of blocks don't work. It can be:</p>
 <table>
 <thead>
 <tr>
@@ -704,6 +726,13 @@ an input, an output, or both.</p>
 at the block in the F3 screen to see its state.</p>
 </div>
 <p>In Java, <code>SpatialIngredient.filled(size, state)</code> makes a cuboid of a single block state.</p>
+<h2 id="copying-blocks-from-the-world">Copying Blocks From the World</h2>
+<p>The Spatial Structure Writer writes the code for you:</p>
+<ol>
+<li>Place it in front of your structure, and set its offset and size like those of a spatial hatch</li>
+<li>Press <strong>Java</strong> or <strong>JavaScript</strong> to print the code in chat</li>
+<li>Click the message to copy the code</li>
+</ol>
 <h2 id="things-to-keep-in-mind">Things to Keep in Mind</h2>
 <ul>
 <li>Inputs can face north, east, south or west and can be mirrored, and their block states turn with them. They can't be
