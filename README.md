@@ -1,38 +1,13 @@
-# GregTech Addon Template
-## Template for GregTech Modern addons on 1.20.1
+# Spatial Ingredients
+A mod that lets you use in-world structures as ingredients for your GregTech machines.
 
- Original template by [screret](https://github.com/screret), maintained by [JuiceyBeans](https://github.com/JuiceyBeans)
+# Wiki
+A wiki with common questions and modpack integration guides is available [here](https://jurrejelle.github.io/Spatial-Ingredients/)
 
-<hr>
+# Credits
+Built by @JurreJelle and @TarLaboratories
 
-## How do I make an addon for GregTech Modern?
-Well for one, you WILL need to know Java to make an addon. There's no getting around this. A good starting point would be [MOOC](https://java-programming.mooc.fi/) or [W3Schools](https://www.w3schools.com/java/
-)
+# AI Usage
+Claude (specifically Opus 5.5) was used extensively when writing the code. I am very familiar with GTM code and understand all the code in this repo, claude just massively accelerated development.
 
-Unfortunately, there isn't any official documentation so far for making GregTech Modern addons. There are a couple of mods you can look at to reference though!
-
-Repositories for other addons:
-
-- [GT Community Additions](https://github.com/mordgren/GTCA)
-- [Gregtech: Extended Chemistry Extended](https://github.com/jmoiron/Gregtech-Extended-Chemistry)
-- [GCYLM](https://github.com/eve336/gcylm)
-- [Gregicality Rocketry](https://github.com/Argent-Matter/gcyr/)
-
-Additionally, you may be able to find help on the [GregTech CEu Discord](https://discord.gg/bWSWuYvURP)!
-
-<hr>
-
-## This template comes packaged with [Spotless](https://github.com/diffplug/spotless)!
-
-### 1. What is Spotless?
-- Spotless keeps your code neatly formatted. It's essentially a grammar check for your code!
-### 2. Can I choose not to use Spotless?
-- Yes! Spotless is completely optional and will not affect your project by default
-### 3. How do I run Spotless?
-- You can run Spotless anytime by:
-  - Running the `spotlessApply` task from the Gradle tab in IntelliJ
-  - Installing the [Spotless Gradle plugin for IntelliJ](https://plugins.jetbrains.com/plugin/18321-spotless-gradle)
-  - Typing in `gradlew.bat :spotlessApply` if you're on Windows
-  - Typing in `bash gradlew :spotlessApply` if you're on Linux
-### 4. So how do I check if Spotless has been applied to my code?
-- Running `spotlessApply` will format all files for you automatically! If you want GitHub to check each commit for if Spotless has been run, you can add [this](https://github.com/Frontiers-PackForge/CosmicCore/blob/main-1.20.1-forge/.github/workflows/spotless.yml) and [this](https://github.com/Frontiers-PackForge/CosmicCore/blob/main-1.20.1-forge/.github/actions/build_setup/action.yml) to your project
+Based on the [GTCEU Addon Template](https://github.com/GregTechCEu/1.20.1-Addon-Template)
