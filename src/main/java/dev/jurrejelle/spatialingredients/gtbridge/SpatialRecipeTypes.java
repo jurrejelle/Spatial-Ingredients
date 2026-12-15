@@ -13,10 +13,9 @@ public class SpatialRecipeTypes {
 
     public static final GTRecipeType LARGE_SPATIAL_RECIPES = GTRecipeTypes
             .register(SpatialIngredients.id("large_spatial_reactor"), MULTIBLOCK)
-            .setMaxIOSize(3, 3, 5, 4)
-            // TODO: change this?
-            .setMaxSize(IO.IN, SpatialRecipeCapability.CAP, 4)
-            .setMaxSize(IO.OUT, SpatialRecipeCapability.CAP, 4)
+            .setMaxIOSize(1, 1, 0, 0)
+            .setMaxSize(IO.IN, SpatialRecipeCapability.CAP, 1)
+            .setMaxSize(IO.OUT, SpatialRecipeCapability.CAP, 1)
             .setEUIO(IO.IN);
 
     public static void init() {}

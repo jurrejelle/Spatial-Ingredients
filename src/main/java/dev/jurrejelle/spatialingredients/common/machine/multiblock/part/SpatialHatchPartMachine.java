@@ -18,8 +18,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import brachy.modularui.api.drawable.Text;
@@ -42,6 +44,8 @@ import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
@@ -106,7 +110,9 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
             if (!psm.isClient()) {
                 return new EmptyWidget();
             }
-            return new SchemaWidget(new SpatialAreaRenderer(getLevel(), spatialHatch.getWorkingArea())).full();
+            return new SchemaWidget(new SpatialAreaRenderer(getLevel(), spatialHatch.getWorkingArea()))
+                    .yaw(Mth.PI / 6)
+                    .full();
         });
         schemaWidgetSyncHandler.notifyUpdate(buf -> {});
         mainWidget.child(Flow.column()
@@ -155,9 +161,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
         private final BoundingBox area;
 
         private SpatialAreaRenderer(Level level, BoundingBox area) {
-            super(ArraySchema.of(level,
-                    new BlockPos(area.minX(), area.minY(), area.minZ()),
-                    new BlockPos(area.maxX(), area.maxY(), area.maxZ())));
+            super(new AreaSchema(level, area));
             this.area = area;
         }
 
@@ -167,6 +171,32 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
             MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
             SpatialAreaRender.renderOutline(pose, buffers, area);
             buffers.endBatch(RenderType.lines());
+        }
+    }
+
+
+    private static class AreaSchema extends ArraySchema {
+
+        private final Vector3f center;
+
+        private AreaSchema(Level level, BoundingBox area) {
+            super(readBlocks(level, area));
+            this.center = new Vector3f(area.getXSpan(), area.getYSpan(), area.getZSpan()).div(2);
+        }
+
+        private static BlockState[][][] readBlocks(Level level, BoundingBox area) {
+            BlockState[][][] blocks = new BlockState[area.getXSpan()][area.getYSpan()][area.getZSpan()];
+            for (BlockPos pos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(),
+                    area.maxX(), area.maxY(), area.maxZ())) {
+                blocks[pos.getX() - area.minX()][pos.getY() - area.minY()][pos.getZ() - area.minZ()] = level
+                        .getBlockState(pos);
+            }
+            return blocks;
+        }
+
+        @Override
+        public Vector3fc getFocus() {
+            return center;
         }
     }
 }
