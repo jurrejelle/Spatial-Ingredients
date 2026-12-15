@@ -90,7 +90,6 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
         }
     }
 
-
     public void scheduleUpdate() {
         if (updateScheduled || !(getLevel() instanceof ServerLevel serverLevel)) return;
         updateScheduled = true;
@@ -167,7 +166,7 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
         // one ingredient per hatch per recipe run
         for (int i = 0; i < left.size(); i++) {
             SpatialIngredient ingredient = left.get(i);
-            if (!supports(ingredient.getSize())) continue;
+            if (!supports(io, ingredient.getSize())) continue;
             BlockPos origin = getOrigin(ingredient.getSize());
             if (io == IO.IN && ingredient.matches(level, origin)) {
                 if (!simulate) ingredient.remove(level, origin);
@@ -202,7 +201,8 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
         return SpatialRecipeCapability.CAP;
     }
 
-    public boolean supports(Vec3i size) {
+    public boolean supports(IO io, Vec3i size) {
+        if (io == IO.IN) return areaSize.equals(size);
         return areaSize.getX() >= size.getX() && areaSize.getY() >= size.getY() &&
                 areaSize.getZ() >= size.getZ();
     }

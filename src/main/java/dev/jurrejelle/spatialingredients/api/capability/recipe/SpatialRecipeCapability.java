@@ -36,18 +36,15 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
 
     @Override
     public List<Object> compressIngredients(Collection<Object> ingredients) {
-        // TODO: This doesn't make sense, max 1 hatch per machine
+        // This doesn't make sense, max 1 hatch per machine
+        // TODO: Force 1 hatch per machine like maint hatch
         return super.compressIngredients(ingredients);
     }
 
-    /**
-     * Not a lookup filter: a hatch can't list its contents up front, since what it holds depends on the size of the
-     * recipe's ingredient (any cuboid that fits in its working area). Recipes are found through their other inputs,
-     * and the spatial input is then checked by the handler.
-     */
+
     @Override
     public boolean isRecipeSearchFilter() {
-        return false;
+        return true;
     }
 
     // TODO: recipe viewer display

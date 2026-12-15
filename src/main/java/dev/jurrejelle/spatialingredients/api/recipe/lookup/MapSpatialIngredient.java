@@ -17,7 +17,7 @@ public class MapSpatialIngredient extends AbstractMapIngredient {
 
     @Override
     protected int hash() {
-        return MapSpatialIngredient.class.hashCode();
+        return MapSpatialIngredient.class.hashCode() * 31 + ingredient.hashCode();
     }
 
     @Override
