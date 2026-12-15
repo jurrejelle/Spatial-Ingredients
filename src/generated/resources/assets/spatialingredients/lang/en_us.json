@@ -16,6 +16,7 @@
   "machine.spatialingredients.mv_spatial_output_hatch": "§bMV Spatial Output Hatch",
   "machine.spatialingredients.opv_spatial_input_hatch": "§9§lOpV Spatial Input Hatch",
   "machine.spatialingredients.opv_spatial_output_hatch": "§9§lOpV Spatial Output Hatch",
+  "machine.spatialingredients.spatial_structure_writer": "Spatial Structure Writer",
   "machine.spatialingredients.uev_spatial_input_hatch": "§aUEV Spatial Input Hatch",
   "machine.spatialingredients.uev_spatial_output_hatch": "§aUEV Spatial Output Hatch",
   "machine.spatialingredients.uhv_spatial_input_hatch": "§4UHV Spatial Input Hatch",
@@ -40,5 +41,8 @@
   "spatialingredients.gui.spatial_hatch.offset": "Offset:",
   "spatialingredients.gui.spatial_hatch.show_area.disabled": "Not showing area in world",
   "spatialingredients.gui.spatial_hatch.show_area.enabled": "Showing area in world",
-  "spatialingredients.gui.spatial_hatch.size": "Size:"
+  "spatialingredients.gui.spatial_hatch.size": "Size:",
+  "spatialingredients.gui.structure_writer.code": "%s code (click to copy):",
+  "spatialingredients.gui.structure_writer.print": "Print the %s code for these blocks",
+  "spatialingredients.machine.structure_writer.tooltip": "Writes the code for a spatial ingredient from blocks in the world"
 }

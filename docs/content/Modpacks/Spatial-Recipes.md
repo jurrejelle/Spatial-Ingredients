@@ -57,7 +57,7 @@ an input, an output, or both.
 
 All slices must have the same size. Every character needs a `.where(...)`, except for the space, which is air.
 
-`.where(...)` takes one exact block or block state. Tags and lists of blocks don't work. In JavaScript, it can be:
+`.where(...)` takes one exact block or block state. Tags and lists of blocks don't work. It can be:
 
 | Value                                        | Result                         |
 |----------------------------------------------|--------------------------------|
@@ -72,6 +72,15 @@ All slices must have the same size. Every character needs a `.where(...)`, excep
     at the block in the F3 screen to see its state.
 
 In Java, `SpatialIngredient.filled(size, state)` makes a cuboid of a single block state.
+
+
+## Copying Blocks From the World
+
+The Spatial Structure Writer writes the code for you:
+
+1. Place it in front of your structure, and set its offset and size like those of a spatial hatch
+2. Press **Java** or **JavaScript** to print the code in chat
+3. Click the message to copy the code
 
 
 ## Things to Keep in Mind

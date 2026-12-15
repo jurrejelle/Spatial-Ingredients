@@ -1,9 +1,12 @@
 package dev.jurrejelle.spatialingredients.api.recipe.ingredient;
 
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 
@@ -56,6 +59,16 @@ public class SpatialIngredientBuilder {
     public SpatialIngredientBuilder where(char symbol, BlockState state) {
         symbols.put(symbol, Objects.requireNonNull(state));
         return this;
+    }
+
+    /** Takes a block state like in commands, for example {@code minecraft:oak_log[axis=x]}. */
+    public SpatialIngredientBuilder where(char symbol, String state) {
+        try {
+            return where(symbol,
+                    BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), state, false).blockState());
+        } catch (CommandSyntaxException e) {
+            throw new IllegalArgumentException("Invalid block \"" + state + "\": " + e.getMessage());
+        }
     }
 
     public SpatialIngredient build() {

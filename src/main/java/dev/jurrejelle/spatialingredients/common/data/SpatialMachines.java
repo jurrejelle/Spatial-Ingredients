@@ -2,6 +2,7 @@ package dev.jurrejelle.spatialingredients.common.data;
 
 import dev.jurrejelle.spatialingredients.api.machine.part.SpatialPartAbility;
 import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialAreaRender;
+import dev.jurrejelle.spatialingredients.common.machine.misc.SpatialStructureWriterMachine;
 import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
 import dev.jurrejelle.spatialingredients.gtbridge.SpatialRecipeTypes;
 
@@ -15,6 +16,9 @@ import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 
+import net.minecraft.network.chat.Component;
+
+import static com.gregtechceu.gtceu.api.GTValues.MAX;
 import static com.gregtechceu.gtceu.api.GTValues.VNF;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.blocks;
 import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
@@ -79,6 +83,20 @@ public class SpatialMachines {
             })
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_inert_ptfe"),
                     GTCEu.id("block/multiblock/large_chemical_reactor"))
+            .register();
+
+    public static final MachineDefinition SPATIAL_STRUCTURE_WRITER = REGISTRATE
+            .machine("spatial_structure_writer", SpatialStructureWriterMachine::new)
+            .langValue("Spatial Structure Writer")
+            .rotationState(RotationState.ALL)
+            .tier(MAX)
+            .modelProperty(GTMachineModelProperties.IS_FORMED, false)
+            .modelProperty(GTMachineModelProperties.IS_PAINTED, false)
+            .model(createColorOverlayTieredHullMachineModel(GTCEu.id("block/overlay/machine/overlay_screen"), null,
+                    null)
+                    .andThen(b -> b.addDynamicRenderer(SpatialAreaRender::new)))
+            .hasBER(true)
+            .tooltips(Component.translatable("spatialingredients.machine.structure_writer.tooltip"))
             .register();
 
     public static void init() {}

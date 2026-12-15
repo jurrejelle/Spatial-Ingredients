@@ -105,6 +105,10 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
     @Override
     public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
                             UISettings settings) {
+        mainWidget.child(buildAreaUI(guiData, syncManager));
+    }
+
+    protected Flow buildAreaUI(PosGuiData guiData, PanelSyncManager syncManager) {
         var schemaWidgetSyncHandler = new DynamicSyncHandler().widgetProvider((psm, buf) -> {
             if (!psm.isClient()) {
                 return new EmptyWidget();
@@ -114,7 +118,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
                     .full();
         });
         schemaWidgetSyncHandler.notifyUpdate(buf -> {});
-        mainWidget.child(Flow.column()
+        return Flow.column()
                 .widthRel(1f)
                 .coverChildrenHeight()
                 .padding(5)
@@ -129,7 +133,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
                         .widthRel(1f)
                         .height(DEFAULT_CONTENT_HEIGHT)
                         .background(GuiTextures.DISPLAY)
-                        .padding(2)));
+                        .padding(2));
     }
 
     private IWidget vecInput(String name, PanelSyncManager syncManager, Supplier<Vec3i> getter,
