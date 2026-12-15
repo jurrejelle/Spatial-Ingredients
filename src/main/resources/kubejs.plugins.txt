@@ -1,0 +1,1 @@
+dev.jurrejelle.spatialingredients.integration.kjs.SpatialKubeJSPlugin

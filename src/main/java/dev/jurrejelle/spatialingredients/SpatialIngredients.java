@@ -1,10 +1,12 @@
 package dev.jurrejelle.spatialingredients;
 
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapabilities;
+import dev.jurrejelle.spatialingredients.api.recipe.gui.SpatialRecipeUI;
 import dev.jurrejelle.spatialingredients.client.SpatialClient;
 import dev.jurrejelle.spatialingredients.common.data.SpatialDatagen;
 import dev.jurrejelle.spatialingredients.common.data.SpatialMachines;
 import dev.jurrejelle.spatialingredients.gtbridge.SpatialRecipeTypes;
+import dev.jurrejelle.spatialingredients.integration.kjs.SpatialKubeJSPlugin;
 
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
@@ -20,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -47,6 +50,10 @@ public class SpatialIngredients {
         modEventBus.addListener(this::addMaterials);
         modEventBus.addListener(this::modifyMaterials);
 
+        if (ModList.get().isLoaded("kubejs")) {
+            modEventBus.addListener(SpatialKubeJSPlugin::registerRecipeKeys);
+        }
+
         modEventBus.addGenericListener(RecipeCapability.class, this::registerRecipeCapabilities);
         modEventBus.addGenericListener(GTRecipeType.class, this::registerRecipeTypes);
         modEventBus.addGenericListener(MachineDefinition.class, this::registerMachines);
@@ -69,6 +76,7 @@ public class SpatialIngredients {
         event.enqueueWork(() -> {
             LOGGER.info("Hello from common setup! This is *after* registries are done, so we can do this:");
             LOGGER.info("Look, I found a {}!", Items.DIAMOND);
+            SpatialRecipeUI.registerDefaults();
         });
     }
 

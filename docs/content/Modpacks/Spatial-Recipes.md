@@ -8,43 +8,70 @@ title: Spatial Recipes
 A spatial ingredient is a cuboid of block states. It's added to a recipe through `SpatialRecipeCapability.CAP`, and can be
 an input, an output, or both.
 
-```java title="AddonRecipes.java"
-SpatialRecipeTypes.LARGE_SPATIAL_RECIPES.recipeBuilder(MyAddon.id("compress_cobblestone"))
-        .input(SpatialRecipeCapability.CAP,
-                SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.COBBLESTONE.defaultBlockState())) // (1)
-        .outputItems(Items.DIAMOND)
-        .duration(100)
-        .EUt(GTValues.VA[GTValues.LV])
-        .save(provider);
-```
+=== "JavaScript"
+    ```js title="compress_gate.js"
+    ServerEvents.recipes(event => {
+        const gate = SpatialIngredientBuilder.start()
+            .slice('S S', 'S S', 'LLL')
+            .slice('S S', 'SGS', 'LLL')
+            .where('S', 'minecraft:stone_bricks')
+            .where('G', 'minecraft:glowstone')
+            .where('L', 'minecraft:oak_log[axis=x]')
+            .build()
+
+        event.recipes.spatialingredients.large_spatial_reactor('kubejs:compress_gate')
+            .input(SpatialRecipeCapability.CAP, gate) // (1)
+            .itemOutputs('minecraft:diamond')
+            .duration(100)
+            .EUt(GTValues.VA[GTValues.LV])
+    })
+    ```
+=== "Java"
+    ```java title="AddonRecipes.java"
+    SpatialIngredient gate = SpatialIngredientBuilder.start()
+            .slice("S S", "S S", "LLL")
+            .slice("S S", "SGS", "LLL")
+            .where('S', Blocks.STONE_BRICKS)
+            .where('G', Blocks.GLOWSTONE)
+            .where('L', Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X))
+            .build();
+
+    SpatialRecipeTypes.LARGE_SPATIAL_RECIPES.recipeBuilder(MyAddon.id("compress_gate"))
+            .input(SpatialRecipeCapability.CAP, gate) // (1)
+            .outputItems(Items.DIAMOND)
+            .duration(100)
+            .EUt(GTValues.VA[GTValues.LV])
+            .save(provider);
+    ```
 
 1. Use `.output(...)` with the same arguments to place the blocks instead.
 
 
-## Creating an Ingredient
+## Building an Ingredient
 
-| Code                                  | Result                                       |
-|---------------------------------------|----------------------------------------------|
-| `new SpatialIngredient(state)`        | A single block                               |
-| `SpatialIngredient.filled(size, state)` | A cuboid filled with one block state       |
-| `new SpatialIngredient(blocks)`       | A `BlockState[][][]`, indexed as `[x][y][z]` |
+`SpatialIngredientBuilder` works like the pattern of a multiblock, but with directions in the world:
 
-The array must be rectangular and at least 1x1x1. `null` counts as air.
+- Each `.slice(...)` is one block further south (+Z)
+- The strings in a slice go from bottom to top (+Y)
+- The characters in a string go from west to east (+X)
 
-??? example "A log on top of two stone blocks"
+All slices must have the same size. Every character needs a `.where(...)`, except for the space, which is air.
 
-    ```java
-    BlockState stone = Blocks.STONE.defaultBlockState();
-    BlockState log = Blocks.OAK_LOG.defaultBlockState();
+`.where(...)` takes one exact block or block state. Tags and lists of blocks don't work. In JavaScript, it can be:
 
-    SpatialIngredient pillar = new SpatialIngredient(new BlockState[][][] {
-            { // x = 0
-                    { stone }, // y = 0
-                    { stone }, // y = 1
-                    { log }    // y = 2
-            }
-    });
-    ```
+| Value                                        | Result                         |
+|----------------------------------------------|--------------------------------|
+| `'minecraft:oak_log'`                        | The default state of the block |
+| `'minecraft:oak_log[axis=x]'`                | A specific block state         |
+| `Blocks.OAK_LOG`                             | The default state of the block |
+| `Blocks.OAK_LOG.defaultBlockState()`         | A `BlockState`                 |
+
+!!! warning "Block states must match exactly"
+
+    Leaves change their `distance` near logs, and fences, stairs and walls change when they connect to other blocks. Look
+    at the block in the F3 screen to see its state.
+
+In Java, `SpatialIngredient.filled(size, state)` makes a cuboid of a single block state.
 
 
 ## Things to Keep in Mind
