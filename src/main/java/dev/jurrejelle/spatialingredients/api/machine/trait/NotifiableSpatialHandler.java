@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -48,6 +49,8 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
     @SaveField
     private BlockPos areaSize;
 
+    private boolean updateScheduled = false;
+
     public NotifiableSpatialHandler(IO io, int maxSize, int maxOffset) {
         this(io, io, maxSize, maxOffset);
     }
@@ -63,10 +66,40 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
 
     public void setTargetOffset(Vec3i newOffset) {
         targetOffset = new BlockPos(clamp(newOffset, -maxOffset, maxOffset));
+        scheduleUpdate();
     }
 
     public void setAreaSize(Vec3i newSize) {
         areaSize = new BlockPos(clamp(newSize, 1, maxSize));
+        scheduleUpdate();
+    }
+
+    @Override
+    public void onMachineLoad() {
+        super.onMachineLoad();
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            SpatialHandlerTracker.get(serverLevel).track(this);
+        }
+    }
+
+    @Override
+    public void onMachineUnload() {
+        super.onMachineUnload();
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            SpatialHandlerTracker.get(serverLevel).untrack(this);
+        }
+    }
+
+
+    public void scheduleUpdate() {
+        if (updateScheduled || !(getLevel() instanceof ServerLevel serverLevel)) return;
+        updateScheduled = true;
+        getMachine().scheduleForNextServerTick(() -> {
+            updateScheduled = false;
+            if (getMachine().isRemoved()) return;
+            SpatialHandlerTracker.get(serverLevel).track(this);
+            notifyListeners();
+        });
     }
 
     private static Vec3i clamp(Vec3i vec, int min, int max) {

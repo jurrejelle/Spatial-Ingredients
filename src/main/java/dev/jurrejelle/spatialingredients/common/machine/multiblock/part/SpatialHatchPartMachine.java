@@ -56,8 +56,13 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
     }
 
     public int getMaxSize() {
-        // at least 1, so the ULV hatch still works on a single block
         return Math.max(1, getTier());
+    }
+
+    @Override
+    public void onRotated(Direction oldFacing, Direction newFacing) {
+        super.onRotated(oldFacing, newFacing);
+        spatialHatch.scheduleUpdate();
     }
 
     // GUI

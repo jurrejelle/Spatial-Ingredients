@@ -1,10 +1,12 @@
 {
   "required": true,
   "package": "dev.jurrejelle.spatialingredients.mixin",
+  "refmap": "mixins.spatialingredients.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "mixins": [
-    "DummyMixin"
+    "DummyMixin",
+    "LevelMixin"
   ],
   "client": [
   ],
