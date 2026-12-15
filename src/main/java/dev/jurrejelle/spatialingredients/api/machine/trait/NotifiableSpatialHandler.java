@@ -193,7 +193,12 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
         if (level == null) {
             return List.of();
         }
-        return List.of(SpatialIngredient.fromLevel(level, getOrigin(areaSize), areaSize));
+        return List.of(readWorkingArea());
+    }
+
+    /** The blocks that are in the working area right now. */
+    public SpatialIngredient readWorkingArea() {
+        return SpatialIngredient.fromLevel(getLevel(), getOrigin(areaSize), areaSize);
     }
 
     @Override

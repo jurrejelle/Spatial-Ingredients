@@ -1,6 +1,7 @@
 package dev.jurrejelle.spatialingredients.common.machine.multiblock.part;
 
 import dev.jurrejelle.spatialingredients.api.machine.trait.NotifiableSpatialHandler;
+import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
 import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialAreaRender;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -20,8 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import brachy.modularui.api.drawable.Text;
@@ -110,7 +109,7 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
             if (!psm.isClient()) {
                 return new EmptyWidget();
             }
-            return new SchemaWidget(new SpatialAreaRenderer(getLevel(), spatialHatch.getWorkingArea()))
+            return new SchemaWidget(new SpatialAreaRenderer(spatialHatch.readWorkingArea()))
                     .yaw(Mth.PI / 6)
                     .full();
         });
@@ -156,13 +155,13 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
         };
     }
 
-    private static class SpatialAreaRenderer extends SchemaRenderer {
+    public static class SpatialAreaRenderer extends SchemaRenderer {
 
         private final BoundingBox area;
 
-        private SpatialAreaRenderer(Level level, BoundingBox area) {
-            super(new AreaSchema(level, area));
-            this.area = area;
+        public SpatialAreaRenderer(SpatialIngredient blocks) {
+            super(new AreaSchema(blocks));
+            this.area = BoundingBox.fromCorners(BlockPos.ZERO, blocks.getSize().offset(-1, -1, -1));
         }
 
         @Override
@@ -174,24 +173,14 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
         }
     }
 
-
     private static class AreaSchema extends ArraySchema {
 
         private final Vector3f center;
 
-        private AreaSchema(Level level, BoundingBox area) {
-            super(readBlocks(level, area));
-            this.center = new Vector3f(area.getXSpan(), area.getYSpan(), area.getZSpan()).div(2);
-        }
-
-        private static BlockState[][][] readBlocks(Level level, BoundingBox area) {
-            BlockState[][][] blocks = new BlockState[area.getXSpan()][area.getYSpan()][area.getZSpan()];
-            for (BlockPos pos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(),
-                    area.maxX(), area.maxY(), area.maxZ())) {
-                blocks[pos.getX() - area.minX()][pos.getY() - area.minY()][pos.getZ() - area.minZ()] = level
-                        .getBlockState(pos);
-            }
-            return blocks;
+        private AreaSchema(SpatialIngredient blocks) {
+            super(blocks.toArray());
+            Vec3i size = blocks.getSize();
+            this.center = new Vector3f(size.getX(), size.getY(), size.getZ()).div(2);
         }
 
         @Override

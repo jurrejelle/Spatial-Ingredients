@@ -31,7 +31,7 @@ public class SpatialRecipes {
                 SpatialIngredients.id("test_cube"))
                 .inputItems(Items.STONE)
                 .input(SpatialRecipeCapability.CAP,
-                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.COBBLESTONE.defaultBlockState()))
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.OAK_PLANKS.defaultBlockState()))
                 .outputItems(Items.DIAMOND)
                 .duration(100)
                 .EUt(GTValues.VA[GTValues.LV])

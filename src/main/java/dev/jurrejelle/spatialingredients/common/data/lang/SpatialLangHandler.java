@@ -10,6 +10,9 @@ public class SpatialLangHandler {
         provider.add("spatialingredients.gui.spatial_hatch.size", "Size:");
         provider.add("spatialingredients.gui.spatial_hatch.show_area.enabled", "Showing area in world");
         provider.add("spatialingredients.gui.spatial_hatch.show_area.disabled", "Not showing area in world");
+        provider.add("spatialingredients.gui.recipe.spatial_input", "Required blocks (%sx%sx%s)");
+        provider.add("spatialingredients.gui.recipe.spatial_output", "Produced blocks (%sx%sx%s)");
+        provider.add("spatialingredients.gui.recipe.show_blocks", "Click to show");
         provider.add("recipe_capability.spatialingredients.spatial", "Spatial");
     }
 }

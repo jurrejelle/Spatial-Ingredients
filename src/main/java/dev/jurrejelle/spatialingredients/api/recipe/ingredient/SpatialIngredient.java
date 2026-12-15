@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.recipe.content.IContentSerializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -13,7 +14,9 @@ import com.mojang.serialization.DataResult;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A cuboid of block states, indexed {@code [x][y][z]} in world axes.
@@ -86,6 +89,29 @@ public class SpatialIngredient {
 
     public BlockState get(int x, int y, int z) {
         return blocks[x][y][z];
+    }
+
+    public BlockState[][][] toArray() {
+        BlockState[][][] copy = new BlockState[size.getX()][size.getY()][];
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                copy[x][y] = blocks[x][y].clone();
+            }
+        }
+        return copy;
+    }
+
+    /** How many there are of each block, without air. */
+    public Map<Block, Integer> getBlockCounts() {
+        Map<Block, Integer> counts = new LinkedHashMap<>();
+        for (BlockState[][] plane : blocks) {
+            for (BlockState[] row : plane) {
+                for (BlockState state : row) {
+                    if (!state.isAir()) counts.merge(state.getBlock(), 1, Integer::sum);
+                }
+            }
+        }
+        return counts;
     }
 
     public SpatialIngredient copy() {

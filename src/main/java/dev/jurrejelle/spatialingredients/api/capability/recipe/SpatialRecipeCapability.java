@@ -45,6 +45,4 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
     public boolean isRecipeSearchFilter() {
         return true;
     }
-
-    // TODO: recipe viewer display
 }
