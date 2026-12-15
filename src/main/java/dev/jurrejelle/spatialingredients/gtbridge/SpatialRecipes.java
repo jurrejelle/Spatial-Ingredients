@@ -48,9 +48,19 @@ public class SpatialRecipes {
         LARGE_SPATIAL_RECIPES.recipeBuilder(
                 SpatialIngredients.id("test_io"))
                 .input(SpatialRecipeCapability.CAP,
-                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.COBBLESTONE.defaultBlockState()))
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.COAL_BLOCK.defaultBlockState()))
                 .output(SpatialRecipeCapability.CAP,
                         SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.DIAMOND_BLOCK.defaultBlockState()))
+                .duration(100)
+                .EUt(GTValues.VA[GTValues.LV])
+                .save(provider);
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                SpatialIngredients.id("test_furnace"))
+                .input(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.COBBLESTONE.defaultBlockState()))
+                .inputItems(Items.COAL)
+                .output(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.STONE.defaultBlockState()))
                 .duration(100)
                 .EUt(GTValues.VA[GTValues.LV])
                 .save(provider);
