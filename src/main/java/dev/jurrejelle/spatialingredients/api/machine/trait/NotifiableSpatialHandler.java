@@ -171,13 +171,15 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
         // one ingredient per hatch per recipe run
         for (int i = 0; i < left.size(); i++) {
             SpatialIngredient ingredient = left.get(i);
-            if (!supports(io, ingredient.getSize())) continue;
-            BlockPos origin = getOrigin(ingredient.getSize());
-            if (io == IO.IN && ingredient.matches(level, origin)) {
-                if (!simulate) ingredient.remove(level, origin);
+            if (io == IO.IN) {
+                SpatialIngredient oriented = findMatchingOrientation(level, ingredient);
+                if (oriented == null) continue;
+                if (!simulate) oriented.remove(level, getOrigin(areaSize));
                 left.remove(i);
                 break;
             }
+            if (!supports(io, ingredient.getSize())) continue;
+            BlockPos origin = getOrigin(ingredient.getSize());
             if (io == IO.OUT && ingredient.canPlace(level, origin)) {
                 if (!simulate) ingredient.place(level, origin);
                 left.remove(i);
@@ -185,6 +187,14 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
             }
         }
         return left;
+    }
+
+    private @Nullable SpatialIngredient findMatchingOrientation(Level level, SpatialIngredient ingredient) {
+        BlockPos origin = getOrigin(areaSize);
+        for (SpatialIngredient oriented : ingredient.getOrientations()) {
+            if (supports(IO.IN, oriented.getSize()) && oriented.matches(level, origin)) return oriented;
+        }
+        return null;
     }
 
     @Override

@@ -72,6 +72,9 @@ public class SpatialSlotWidget extends ButtonWidget<SpatialSlotWidget> {
                 "spatialingredients.gui.recipe.spatial_output", size.getX(), size.getY(), size.getZ()));
         ingredient.getBlockCounts().forEach((block, count) -> tooltip
                 .addLine(Component.literal(count + "x ").append(block.getName())));
+        if (io == IO.IN && ingredient.getOrientations().size() > 1) {
+            tooltip.addLine(Component.translatable("spatialingredients.gui.recipe.any_orientation"));
+        }
         tooltip.addLine(Component.translatable("spatialingredients.gui.recipe.show_blocks"));
     }
 }

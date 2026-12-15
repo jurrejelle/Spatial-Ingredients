@@ -22,6 +22,14 @@ sourceSets {
     main.resources {
         srcDir 'src/generated/resources'
     }
+    // mods for the client and server runs only: KubeJS keeps runData from exiting
+    extra {
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+obfuscation {
+    createRemappingConfiguration(configurations.extraRuntimeOnly)
 }
 
 repositories {
@@ -116,13 +124,13 @@ legacyForge {
         }
         client {
             client()
-            sourceSet = sourceSets.main
+            sourceSet = sourceSets.extra
             programArguments.addAll('--refresh-dependencies')
             systemProperty('forge.enabledGameTestNamespaces', project.mod_id)
         }
         server {
             server()
-            sourceSet = sourceSets.main
+            sourceSet = sourceSets.extra
             systemProperty('forge.enabledGameTestNamespaces', project.mod_id)
             programArguments.addAll('--nogui', '--world', 'world-extra')
         }
@@ -164,9 +172,11 @@ dependencies {
     modRuntimeOnly("curse.maven:jade-324717:5390389")
 
     // KubeJS
-    modImplementation("dev.latvian.mods:kubejs-forge:${kubejs_version}") { transitive = false }
-    modImplementation("dev.latvian.mods:rhino-forge:${rhino_version}") { transitive = false }
-    modImplementation("dev.architectury:architectury-forge:${architectury_version}") { transitive = false }
+    modCompileOnly("dev.latvian.mods:kubejs-forge:${kubejs_version}") { transitive = false }
+    modCompileOnly("dev.latvian.mods:rhino-forge:${rhino_version}") { transitive = false }
+    modExtraRuntimeOnly("dev.latvian.mods:kubejs-forge:${kubejs_version}") { transitive = false }
+    modExtraRuntimeOnly("dev.latvian.mods:rhino-forge:${rhino_version}") { transitive = false }
+    modExtraRuntimeOnly("dev.architectury:architectury-forge:${architectury_version}") { transitive = false }
 
     // GregTech and dependencies
     modImplementation("com.gregtechceu.gtceu:gtceu-${minecraft_version}:${gtceu_version}:slim") { transitive = false }

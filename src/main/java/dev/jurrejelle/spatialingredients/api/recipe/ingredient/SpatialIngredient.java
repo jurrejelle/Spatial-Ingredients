@@ -7,6 +7,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.mojang.serialization.Codec;
@@ -15,8 +17,10 @@ import com.mojang.serialization.DataResult;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * A cuboid of block states, indexed {@code [x][y][z]} in world axes.
@@ -31,6 +35,7 @@ public class SpatialIngredient {
 
     private final BlockState[][][] blocks;
     private final Vec3i size;
+    private List<SpatialIngredient> orientations;
 
     public SpatialIngredient(BlockState state) {
         this(new BlockState[][][] { { { state } } });
@@ -112,6 +117,47 @@ public class SpatialIngredient {
             }
         }
         return counts;
+    }
+
+    /** This ingredient in each different way it can be rotated around the Y axis and mirrored, starting with itself. */
+    public List<SpatialIngredient> getOrientations() {
+        if (orientations == null) {
+            Set<SpatialIngredient> distinct = new LinkedHashSet<>();
+            SpatialIngredient rotated = this;
+            for (int i = 0; i < 4; i++) {
+                distinct.add(rotated);
+                distinct.add(rotated.mirror());
+                rotated = rotated.rotateClockwise();
+            }
+            orientations = List.copyOf(distinct);
+        }
+        return orientations;
+    }
+
+    private SpatialIngredient rotateClockwise() {
+        int sx = size.getX(), sy = size.getY(), sz = size.getZ();
+        BlockState[][][] rotated = new BlockState[sz][sy][sx];
+        for (int x = 0; x < sx; x++) {
+            for (int y = 0; y < sy; y++) {
+                for (int z = 0; z < sz; z++) {
+                    rotated[sz - 1 - z][y][x] = blocks[x][y][z].rotate(Rotation.CLOCKWISE_90);
+                }
+            }
+        }
+        return new SpatialIngredient(rotated);
+    }
+
+    private SpatialIngredient mirror() {
+        int sx = size.getX(), sy = size.getY(), sz = size.getZ();
+        BlockState[][][] mirrored = new BlockState[sx][sy][sz];
+        for (int x = 0; x < sx; x++) {
+            for (int y = 0; y < sy; y++) {
+                for (int z = 0; z < sz; z++) {
+                    mirrored[sx - 1 - x][y][z] = blocks[x][y][z].mirror(Mirror.FRONT_BACK);
+                }
+            }
+        }
+        return new SpatialIngredient(mirrored);
     }
 
     public SpatialIngredient copy() {

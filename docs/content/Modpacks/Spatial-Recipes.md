@@ -76,8 +76,12 @@ In Java, `SpatialIngredient.filled(size, state)` makes a cuboid of a single bloc
 
 ## Things to Keep in Mind
 
-- The pattern uses world axes and doesn't rotate with the hatch or the multiblock
-- Inputs match exact block states, and air in the pattern must be air in the world
+- Inputs can face north, east, south or west and can be mirrored, and their block states turn with them. They can't be
+  upside down. If a structure isn't square, the size of the hatch has to be turned too: a 3x2x5 pattern also matches as
+  5x2x3
+- Two recipes with inputs that are rotated or mirrored versions of each other match the same structure
+- Outputs are always placed in the direction of the pattern
+- Inputs match exact block states apart from being rotated or mirrored, and air in the pattern must be air in the world
 - In outputs, air is skipped, so whatever is there stays in place
 - Block entity data isn't checked or placed
 - Each hatch handles one spatial ingredient per recipe run

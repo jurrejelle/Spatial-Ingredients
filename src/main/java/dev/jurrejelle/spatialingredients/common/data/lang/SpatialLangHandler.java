@@ -12,6 +12,7 @@ public class SpatialLangHandler {
         provider.add("spatialingredients.gui.spatial_hatch.show_area.disabled", "Not showing area in world");
         provider.add("spatialingredients.gui.recipe.spatial_input", "Required blocks (%sx%sx%s)");
         provider.add("spatialingredients.gui.recipe.spatial_output", "Produced blocks (%sx%sx%s)");
+        provider.add("spatialingredients.gui.recipe.any_orientation", "Can be rotated and mirrored");
         provider.add("spatialingredients.gui.recipe.show_blocks", "Click to show");
         provider.add("recipe_capability.spatialingredients.spatial", "Spatial");
     }
