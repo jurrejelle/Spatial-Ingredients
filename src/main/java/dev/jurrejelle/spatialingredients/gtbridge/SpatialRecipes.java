@@ -5,7 +5,7 @@ import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapa
 import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
 
 import com.gregtechceu.gtceu.api.GTValues;
-
+import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredientBuilder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.world.item.Items;
@@ -79,6 +79,19 @@ public class SpatialRecipes {
                 .input(SpatialRecipeCapability.CAP,
                         SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.IRON_BLOCK.defaultBlockState()),
                         SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.IRON_BLOCK.defaultBlockState()))
+                .outputItems(Items.DIAMOND)
+                .duration(100)
+                .EUt(GTValues.VA[GTValues.LV])
+                .save(provider);
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                SpatialIngredients.id("test_multiple_blocks"))
+                .input(SpatialRecipeCapability.CAP, SpatialIngredientBuilder.start()
+                        .slice("OS", "SC")
+                        .slice("SO", "OC")
+                        .where('O', Blocks.OAK_PLANKS)
+                        .where('S', Blocks.STONE)
+                        .where('C', Blocks.COAL_BLOCK)
+                        .build())
                 .outputItems(Items.DIAMOND)
                 .duration(100)
                 .EUt(GTValues.VA[GTValues.LV])

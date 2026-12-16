@@ -121,6 +121,13 @@ public class SpatialIngredient {
         return counts;
     }
 
+    public List<Map.Entry<Block, Integer>> getSortedBlockCounts() {
+        Map<Block, Integer> counts = getBlockCounts();
+        List<Map.Entry<Block, Integer>> sorted = new ArrayList<>(counts.entrySet());
+        sorted.sort(Map.Entry.comparingByValue((a, b) -> -Integer.compare(a, b)));
+        return sorted;
+    }
+
     /** This ingredient in each different way it can be rotated around the Y axis and mirrored, starting with itself. */
     public List<SpatialIngredient> getOrientations() {
         if (orientations == null) {

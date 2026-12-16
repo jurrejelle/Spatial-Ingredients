@@ -1,6 +1,7 @@
 package dev.jurrejelle.spatialingredients.api.recipe.gui;
 
 import brachy.modularui.widgets.TextWidget;
+import brachy.modularui.widgets.layout.Flow;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapability;
 
@@ -20,11 +21,15 @@ public class SpatialRecipeUI {
 
     public static final RecipeViewerCapabilityLayoutBuilder LAYOUT = (layout, widget, io) -> {
         var column = io == IO.IN ? widget.inputColumn : widget.outputColumn;
-        column.collapseDisabledChildren();
+        var row = Flow.row();
+        row.collapseDisabledChildren()
+                .coverChildren();
         for (int i = 0; i < layout.getRecipeType().getMaxSlots(SpatialRecipeCapability.CAP, io); i++) {
-            column.child(new SpatialSlotWidget(io)
+            row.child(new SpatialSlotWidget(io)
                     .name(GTRecipeViewerWidget.capabilityWidgetName(SpatialRecipeCapability.CAP, io, i)));
         }
+        column.coverChildren()
+                .child(row);
     };
 
     public static final CapabilityContentBuilder CONTENT = (widget, content, io, perTick, recipeType, recipe,
