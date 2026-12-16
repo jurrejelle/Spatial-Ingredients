@@ -128,6 +128,13 @@ public class SpatialIngredient {
         return sorted;
     }
 
+    public int getMaxDimension() {
+        int maxSize = getSize().getX();
+        maxSize = Math.max(maxSize, getSize().getY());
+        maxSize = Math.max(maxSize, getSize().getZ());
+        return maxSize;
+    }
+
     /** This ingredient in each different way it can be rotated around the Y axis and mirrored, starting with itself. */
     public List<SpatialIngredient> getOrientations() {
         if (orientations == null) {

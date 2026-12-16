@@ -5,13 +5,17 @@ import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialH
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import brachy.modularui.api.IPanelHandler;
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.ItemDrawable;
+import brachy.modularui.drawable.text.RichText;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.widgets.ButtonWidget;
@@ -60,9 +64,6 @@ public class SpatialSlotWidget extends ButtonWidget<SpatialSlotWidget> {
     private ModularPanel<?> buildSchemaPanel(ModularPanel<?> recipePanel) {
         // recipe viewers only pass on clicks inside the recipe, so the panel has to cover it exactly
         assert ingredient != null;
-        int maxSize = ingredient.getSize().getX();
-        maxSize = Math.max(maxSize, ingredient.getSize().getY());
-        maxSize = Math.max(maxSize, ingredient.getSize().getZ());
         return new ModularPanel<>(getName() + "_schema")
                 .pos(0, 0)
                 .size(recipePanel.getArea().width, recipePanel.getArea().height)
@@ -71,7 +72,7 @@ public class SpatialSlotWidget extends ButtonWidget<SpatialSlotWidget> {
                 .child(new SchemaWidget(new SpatialHatchPartMachine.SpatialAreaRenderer(ingredient))
                         .yaw(Mth.PI / 6)
                         .pitch(Mth.PI / 6)
-                        .scale(3.5f * maxSize / 2)
+                        .scale(3.5f * ingredient.getMaxDimension() / 2)
                         .full())
                 .child(ButtonWidget.panelCloseButton());
     }
@@ -82,10 +83,18 @@ public class SpatialSlotWidget extends ButtonWidget<SpatialSlotWidget> {
         tooltip.addLine(Component.translatable(io == IO.IN ?
                 "spatialingredients.gui.recipe.spatial_input" :
                 "spatialingredients.gui.recipe.spatial_output", size.getX(), size.getY(), size.getZ()));
-        ingredient.getSortedBlockCounts().forEach(entry -> tooltip
-                .addDrawable(new ItemDrawable(entry.getKey(), entry.getValue()).asIcon().size(16)));
-        ingredient.getSortedBlockCounts().forEach(entry -> tooltip
-                .addLine(Component.literal(entry.getValue() + "x ").append(entry.getKey().getName())));
+        RichText row = new RichText();
+        int icons = 0;
+        for (var entry : ingredient.getBlockCounts().entrySet()) {
+            if (entry.getKey().asItem() == Items.AIR) continue;
+            if (icons > 0) row.space();
+            row.addDrawable(new ItemDrawable(entry.getKey(), entry.getValue()).asIcon().size(16));
+            icons++;
+        }
+        if (icons > 0) {
+            int spaceWidth = Minecraft.getInstance().font.width(Text.SPACE);
+            tooltip.addDrawableLine(row.asIcon().size(16 * icons + spaceWidth * (icons - 1), 16));
+        }
         if (io == IO.IN && ingredient.getOrientations().size() > 1) {
             tooltip.addLine(Component.translatable("spatialingredients.gui.recipe.any_orientation"));
         }

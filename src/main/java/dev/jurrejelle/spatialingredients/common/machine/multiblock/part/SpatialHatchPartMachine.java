@@ -115,6 +115,8 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
             }
             return new SchemaWidget(new SpatialAreaRenderer(spatialHatch.readWorkingArea()))
                     .yaw(Mth.PI / 6)
+                    .pitch(Mth.PI / 6)
+                    .scale(3.5f * spatialHatch.readWorkingArea().getMaxDimension() / 2)
                     .full();
         });
         schemaWidgetSyncHandler.notifyUpdate(buf -> {});
