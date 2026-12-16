@@ -18,6 +18,14 @@ public class SpatialLangHandler {
         provider.add("spatialingredients.gui.structure_writer.code", "%s code (click to copy):");
         provider.add("spatialingredients.machine.structure_writer.tooltip",
                 "Writes the code for a spatial ingredient from blocks in the world");
+        provider.add("spatialingredients.machine.spatial_hatch.in.tooltip", """
+                Allows machines to consume in-world structures.
+                Max structure size: %sx%sx%s
+                Max structure offset: %s""");
+        provider.add("spatialingredients.machine.spatial_hatch.out.tooltip", """
+                Allows machines to output structures.
+                Max structure size: %sx%sx%s
+                Max structure offset: %s""");
         provider.add("recipe_capability.spatialingredients.spatial", "Spatial");
     }
 }

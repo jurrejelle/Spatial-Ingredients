@@ -65,16 +65,16 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
 
     public SpatialHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io) {
         super(info, tier, io);
-        this.spatialHatch = new NotifiableSpatialHandler(io, getMaxSize(), getMaxOffset());
+        this.spatialHatch = new NotifiableSpatialHandler(io, getMaxSize(tier), getMaxOffset(tier));
         attachPersistentTrait("spatial_handler", spatialHatch);
     }
 
-    public int getMaxOffset() {
-        return (int) Math.pow(2, getTier() / 2d);
+    public static int getMaxOffset(int tier) {
+        return (int) Math.pow(2, tier / 2d);
     }
 
-    public int getMaxSize() {
-        return Math.max(1, getTier());
+    public static int getMaxSize(int tier) {
+        return Math.max(1, tier);
     }
 
     @Override

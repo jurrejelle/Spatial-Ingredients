@@ -57,6 +57,17 @@ public class SpatialMachines {
                                 .andThen(b -> b.addDynamicRenderer(SpatialAreaRender::new)))
                         .hasBER(true)
                         .abilities(SpatialPartAbility.SPATIAL_HATCH)
+                        .tooltips(io.support(IO.IN) ?
+                                Component.translatable("spatialingredients.machine.spatial_hatch.in.tooltip",
+                                        SpatialHatchPartMachine.getMaxSize(tier),
+                                        SpatialHatchPartMachine.getMaxSize(tier),
+                                        SpatialHatchPartMachine.getMaxSize(tier),
+                                        SpatialHatchPartMachine.getMaxOffset(tier)) :
+                                Component.translatable("spatialingredients.machine.spatial_hatch.out.tooltip",
+                                        SpatialHatchPartMachine.getMaxSize(tier),
+                                        SpatialHatchPartMachine.getMaxSize(tier),
+                                        SpatialHatchPartMachine.getMaxSize(tier),
+                                        SpatialHatchPartMachine.getMaxOffset(tier)))
                         .register(),
                 ALL_TIERS);
     }

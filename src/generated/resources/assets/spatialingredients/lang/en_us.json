@@ -44,5 +44,7 @@
   "spatialingredients.gui.spatial_hatch.size": "Size:",
   "spatialingredients.gui.structure_writer.code": "%s code (click to copy):",
   "spatialingredients.gui.structure_writer.print": "Print the %s code for these blocks",
+  "spatialingredients.machine.spatial_hatch.in.tooltip": "Allows machines to consume in-world structures.\nMax structure size: %sx%sx%s\nMax structure offset: %s",
+  "spatialingredients.machine.spatial_hatch.out.tooltip": "Allows machines to output structures.\nMax structure size: %sx%sx%s\nMax structure offset: %s",
   "spatialingredients.machine.structure_writer.tooltip": "Writes the code for a spatial ingredient from blocks in the world"
 }
