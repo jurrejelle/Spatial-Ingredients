@@ -7,6 +7,8 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.ItemDrawable;
@@ -14,7 +16,6 @@ import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.SchemaWidget;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;

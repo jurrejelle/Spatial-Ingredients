@@ -3,9 +3,10 @@ package dev.jurrejelle.spatialingredients.gtbridge;
 import dev.jurrejelle.spatialingredients.SpatialIngredients;
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapability;
 import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
+import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredientBuilder;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredientBuilder;
+
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.world.item.Items;
@@ -75,7 +76,7 @@ public class SpatialRecipes {
                 .addData(SpatialIngredient.ALLOW_OVERLAP_TAG, true)
                 .save(provider);
         LARGE_SPATIAL_RECIPES.recipeBuilder(
-                        SpatialIngredients.id("test_overlapping_inputs_fail"))
+                SpatialIngredients.id("test_overlapping_inputs_fail"))
                 .input(SpatialRecipeCapability.CAP,
                         SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.IRON_BLOCK.defaultBlockState()),
                         SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.IRON_BLOCK.defaultBlockState()))

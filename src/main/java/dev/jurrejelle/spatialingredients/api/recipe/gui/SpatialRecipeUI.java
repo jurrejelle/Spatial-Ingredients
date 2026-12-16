@@ -1,18 +1,20 @@
 package dev.jurrejelle.spatialingredients.api.recipe.gui;
 
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.layout.Flow;
-import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapability;
+import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.CapabilityContentBuilder;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
+import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeViewerCapabilityLayoutBuilder;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
+
 import net.minecraft.network.chat.Component;
+
+import brachy.modularui.widgets.TextWidget;
+import brachy.modularui.widgets.layout.Flow;
 
 /**
  * Recipe viewer display of {@link SpatialRecipeCapability}.
@@ -41,7 +43,8 @@ public class SpatialRecipeUI {
 
     public static final RecipeUIModifier TEXT_MODIFIER = (recipe, widget) -> {
         if (recipe.data.getBoolean(SpatialIngredient.ALLOW_OVERLAP_TAG))
-            widget.textComponents.child(new TextWidget<>(Component.translatable("spatialingredients.gui.recipe.allows_overlap")));
+            widget.textComponents
+                    .child(new TextWidget<>(Component.translatable("spatialingredients.gui.recipe.allows_overlap")));
     };
 
     /**
