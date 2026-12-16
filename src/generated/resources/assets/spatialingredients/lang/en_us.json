@@ -33,6 +33,7 @@
   "machine.spatialingredients.zpm_spatial_output_hatch": "§cZPM Spatial Output Hatch",
   "recipe_capability.spatialingredients.spatial": "Spatial",
   "recipe_type.spatialingredients.large_spatial_reactor": "Large Spatial Reactor",
+  "spatialingredients.gui.recipe.allows_overlap": "Allows spatial overlap",
   "spatialingredients.gui.recipe.any_orientation": "Can be rotated and mirrored",
   "spatialingredients.gui.recipe.show_blocks": "Click to show",
   "spatialingredients.gui.recipe.spatial_input": "Required blocks (%sx%sx%s)",

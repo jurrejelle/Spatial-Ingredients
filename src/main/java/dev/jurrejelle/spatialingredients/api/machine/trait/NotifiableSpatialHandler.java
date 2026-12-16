@@ -168,13 +168,18 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
         if (level == null) {
             return left;
         }
+        boolean allowOverlap = !simulate && recipe != null && recipe.data.getBoolean(SpatialIngredient.ALLOW_OVERLAP_TAG);
+
         // one ingredient per hatch per recipe run
         for (int i = 0; i < left.size(); i++) {
             SpatialIngredient ingredient = left.get(i);
             if (io == IO.IN) {
                 SpatialIngredient oriented = findMatchingOrientation(level, ingredient);
-                if (oriented == null) continue;
-                if (!simulate) oriented.remove(level, getOrigin(areaSize));
+                if (oriented == null && !allowOverlap) continue;
+                if (!simulate) {
+                    if (oriented == null) readWorkingArea().remove(level, getOrigin(areaSize));
+                    else oriented.remove(level, getOrigin(areaSize));
+                }
                 left.remove(i);
                 break;
             }

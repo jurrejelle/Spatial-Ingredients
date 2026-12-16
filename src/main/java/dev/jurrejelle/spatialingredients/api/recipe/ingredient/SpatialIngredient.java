@@ -29,6 +29,8 @@ public class SpatialIngredient {
 
     public static final SpatialIngredient EMPTY = new SpatialIngredient(Blocks.AIR.defaultBlockState());
 
+    public static final String ALLOW_OVERLAP_TAG = "allow_spatial_overlap";
+
     public static final Codec<SpatialIngredient> CODEC = Codec.list(Codec.list(Codec.list(BlockState.CODEC)))
             .fieldOf("blocks").codec()
             .comapFlatMap(SpatialIngredient::fromLists, SpatialIngredient::toLists);

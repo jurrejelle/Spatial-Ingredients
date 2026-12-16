@@ -64,5 +64,24 @@ public class SpatialRecipes {
                 .duration(100)
                 .EUt(GTValues.VA[GTValues.LV])
                 .save(provider);
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                SpatialIngredients.id("test_overlapping_inputs"))
+                .input(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.STONE.defaultBlockState()),
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.STONE.defaultBlockState()))
+                .outputItems(Items.DIAMOND)
+                .duration(100)
+                .EUt(GTValues.VA[GTValues.LV])
+                .addData(SpatialIngredient.ALLOW_OVERLAP_TAG, true)
+                .save(provider);
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                        SpatialIngredients.id("test_overlapping_inputs_fail"))
+                .input(SpatialRecipeCapability.CAP,
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.IRON_BLOCK.defaultBlockState()),
+                        SpatialIngredient.filled(new Vec3i(2, 2, 2), Blocks.IRON_BLOCK.defaultBlockState()))
+                .outputItems(Items.DIAMOND)
+                .duration(100)
+                .EUt(GTValues.VA[GTValues.LV])
+                .save(provider);
     }
 }

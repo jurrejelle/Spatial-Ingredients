@@ -14,6 +14,7 @@ public class SpatialLangHandler {
         provider.add("spatialingredients.gui.recipe.spatial_output", "Produced blocks (%sx%sx%s)");
         provider.add("spatialingredients.gui.recipe.any_orientation", "Can be rotated and mirrored");
         provider.add("spatialingredients.gui.recipe.show_blocks", "Click to show");
+        provider.add("spatialingredients.gui.recipe.allows_overlap", "Allows spatial overlap");
         provider.add("spatialingredients.gui.structure_writer.print", "Print the %s code for these blocks");
         provider.add("spatialingredients.gui.structure_writer.code", "%s code (click to copy):");
         provider.add("spatialingredients.machine.structure_writer.tooltip",
