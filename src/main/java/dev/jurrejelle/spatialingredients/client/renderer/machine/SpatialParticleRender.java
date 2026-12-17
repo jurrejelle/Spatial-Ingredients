@@ -57,8 +57,9 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
         ClientLevel level = (ClientLevel) machine.getLevel();
         Quaternionf rotation = machine.getFrontFacing().getRotation();
         Vector3f sizeVec = rotation.transformInverse(toVec3(size).toVector3f());
-        float progress = (level.getGameTime() + partialTick - machine.getLastActivationTick()) / ANIMATION_DURATION;
-        if (progress > 1) progress = 1;
+        float progress = Mth.clamp(
+                (level.getGameTime() - machine.getLastActivationTick() + partialTick) / ANIMATION_DURATION, 0, 1);
+        if (progress == 1) return;
         poseStack.pushPose();
         poseStack.translate(area.minX() - pos.getX(), area.minY() - pos.getY(), area.minZ() - pos.getZ());
         for (float x = -Mth.abs(sizeVec.x) / 2; x <= Mth.abs(sizeVec.x) / 2; x++) {
@@ -73,6 +74,9 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                     Vector3f posVec = new Vector3f(relVec.x, relVec.y, relVec.z).add(center);
                     pos2.set(posVec.x, posVec.y, posVec.z);
                     BlockPos relPos = pos2.subtract(origin);
+                    if (relPos.getX() >= size.getX() || relPos.getY() >= size.getY() || relPos.getZ() >= size.getZ()) {
+                        continue;
+                    }
                     BlockState state = machine.getLastStructure()[relPos.getX()][relPos.getY()][relPos.getZ()];
                     if (state.isAir()) continue;
                     poseStack.pushPose();
