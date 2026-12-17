@@ -57,7 +57,7 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
         ClientLevel level = (ClientLevel) machine.getLevel();
         Quaternionf rotation = machine.getFrontFacing().getRotation();
         Vector3f sizeVec = rotation.transformInverse(toVec3(size).toVector3f());
-        float progress = (float) ((level.getGameTime() - machine.getLastActivationTick())) / ANIMATION_DURATION;
+        float progress = (float) ((level.getGameTime() + partialTick - machine.getLastActivationTick())) / ANIMATION_DURATION;
         poseStack.pushPose();
         poseStack.translate(area.minX() - pos.getX(), area.minY() - pos.getY(), area.minZ() - pos.getZ());
         for (float x = -Mth.abs(sizeVec.x) / 2; x <= Mth.abs(sizeVec.x) / 2; x++) {
