@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.api.recipe.content.IContentSerializer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -216,6 +218,9 @@ public class SpatialIngredient {
                 for (int z = 0; z < size.getZ(); z++) {
                     if (blocks[x][y][z].isAir()) continue;
                     level.setBlockAndUpdate(pos.setWithOffset(origin, x, y, z), blocks[x][y][z]);
+                    if (level instanceof ServerLevel serverLevel) {
+                        serverLevel.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.5, 0.5, 0.5, 1);
+                    }
                 }
             }
         }
