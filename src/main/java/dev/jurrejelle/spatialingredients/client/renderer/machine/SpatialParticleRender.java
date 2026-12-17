@@ -50,7 +50,8 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
         BoundingBox area = machine.getSpatialHatch().getWorkingArea();
         BlockPos pos = machine.getBlockPos();
         BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
-        BlockPos size = machine.getSpatialHatch().getAreaSize();
+        BlockState[][][] s = machine.getLastStructure();
+        BlockPos size = new BlockPos(s.length, s[0].length, s[0][0].length);
         BlockPos origin = new BlockPos(area.minX(), area.minY(), area.minZ());
         Vector3f diag = new Vector3f(area.getXSpan(), area.getYSpan(), area.getZSpan());
         Vector3f center = toVec3(origin).toVector3f().add(diag.div(2));
@@ -69,7 +70,6 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                         Mth.abs(sizeVec.y) / 2; y++) {
                     Vector3f relVec = rotation.transform(new Vector3f(x, y, z));
                     if (relVec.x >= 1) relVec.x--;
-                    if (relVec.y >= 1) relVec.y--;
                     if (relVec.z >= 1) relVec.z--;
                     Vector3f posVec = new Vector3f(relVec.x, relVec.y, relVec.z).add(center);
                     pos2.set(posVec.x, posVec.y, posVec.z);
