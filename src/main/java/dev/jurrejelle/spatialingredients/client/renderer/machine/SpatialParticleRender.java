@@ -1,6 +1,7 @@
 package dev.jurrejelle.spatialingredients.client.renderer.machine;
 
 import dev.jurrejelle.spatialingredients.client.BlockParticle;
+import dev.jurrejelle.spatialingredients.client.CuttingModelWrapper;
 import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
 
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
@@ -9,7 +10,10 @@ import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -17,10 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.model.data.ModelData;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine, SpatialParticleRender> {
@@ -29,14 +35,16 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
     public static final DynamicRenderType<SpatialHatchPartMachine, SpatialParticleRender> TYPE = new DynamicRenderType<>(
             CODEC);
 
+    private static final int ANIMATION_DURATION = 200;
+
     @Override
     public @NotNull DynamicRenderType<SpatialHatchPartMachine, SpatialParticleRender> getType() {
         return TYPE;
     }
 
     @Override
-    public void render(SpatialHatchPartMachine machine, float v, @NotNull PoseStack poseStack,
-                       @NotNull MultiBufferSource multiBufferSource, int i, int i1) {
+    public void render(SpatialHatchPartMachine machine, float partialTick, @NotNull PoseStack poseStack,
+                       @NotNull MultiBufferSource multiBufferSource, int packedLight, int packedOverlay) {
         BoundingBox area = machine.getSpatialHatch().getWorkingArea();
         BlockPos pos = machine.getBlockPos();
         BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
@@ -45,41 +53,79 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
         Vector3f diag = new Vector3f(area.getXSpan(), area.getYSpan(), area.getZSpan());
         Vector3f center = toVec3(origin).toVector3f().add(diag.div(2));
         ClientLevel level = (ClientLevel) machine.getLevel();
-        Vector3f sizeVec = machine.getFrontFacing().getRotation().transformInverse(toVec3(size).toVector3f());
-        float progress = ((level.getGameTime() - machine.getLastActivationTick()) % 20) / 20f;
+        Quaternionf rotation = machine.getFrontFacing().getRotation();
+        Vector3f sizeVec = rotation.transformInverse(toVec3(size).toVector3f());
+        float progress = (float) ((level.getGameTime() - machine.getLastActivationTick())) / ANIMATION_DURATION;
+        poseStack.pushPose();
+        poseStack.translate(area.minX() - pos.getX(), area.minY() - pos.getY(), area.minZ() - pos.getZ());
         for (float x = -Mth.abs(sizeVec.x) / 2; x <= Mth.abs(sizeVec.x) / 2; x++) {
             for (float z = -Mth.abs(sizeVec.z) / 2; z <= Mth.abs(sizeVec.z) / 2; z++) {
-                Vector3f relVec = machine.getFrontFacing().getRotation()
+                poseStack.pushPose();
+                // relative to center
+                Vector3f relVec = rotation
                         .transform(new Vector3f(x, -Mth.abs(sizeVec.y) / 2 + progress * Mth.abs(sizeVec.y), z));
-                if (relVec.x > 0) relVec.x--;
-                if (relVec.y > 0) relVec.y--;
-                if (relVec.z > 0) relVec.z--;
+                if (relVec.x >= 1) relVec.x--;
+                if (relVec.y >= 1) relVec.y--;
+                if (relVec.z >= 1) relVec.z--;
+                // actual position
                 Vector3f posVec = new Vector3f(relVec.x, relVec.y, relVec.z).add(center);
                 pos2.set(posVec.x, posVec.y, posVec.z);
+                // relative to origin
                 BlockPos relPos = pos2.subtract(origin);
+                poseStack.translate(relPos.getX(), relPos.getY(), relPos.getZ());
                 BlockState state = machine.getLastStructure()[relPos.getX()][relPos.getY()][relPos.getZ()];
                 if (state.isAir()) continue;
                 RandomSource randomsource = level.getRandom();
-                double px = posVec.x + randomsource.nextDouble();
-                double py = posVec.y + randomsource.nextDouble();
-                double pz = posVec.z + randomsource.nextDouble();
+                Vector3f randomVec = rotation
+                        .transform(new Vector3f(randomsource.nextFloat(), 0, randomsource.nextFloat())).absolute();
+                double px = posVec.x + randomVec.x;
+                double py = posVec.y + randomVec.y;
+                double pz = posVec.z + randomVec.z;
                 Vec3 faceCenter = pos.getCenter()
                         .add(toVec3(machine.getFrontFacing().getNormal()).multiply(0.5, 0.5, 0.5));
                 Vec3 speed = faceCenter.subtract(px, py, pz).multiply(0.05, 0.05, 0.05);
                 Minecraft.getInstance().particleEngine
                         .add(new BlockParticle(level, px, py, pz, speed.x, speed.y, speed.z, state));
+                Vector3f blockProg = posVec.sub(pos2.getX(), pos2.getY(), pos2.getZ());
+                float p = switch (machine.getFrontFacing().getAxis()) {
+                    case X -> blockProg.x;
+                    case Y -> blockProg.y;
+                    case Z -> blockProg.z;
+                };
+                renderBlock(state, poseStack, machine.getFrontFacing(), p, multiBufferSource, 0xFFFFFF, packedOverlay); // TODO
+                                                                                                                        // change
+                                                                                                                        // light
+                                                                                                                        // level
+                poseStack.popPose();
             }
         }
+        poseStack.popPose();
     }
 
     private Vec3 toVec3(Vec3i vec) {
         return new Vec3(vec.getX(), vec.getY(), vec.getZ());
     }
 
+    private void renderBlock(BlockState state, PoseStack poseStack, Direction cutNormal, float cutoff,
+                             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        BlockRenderDispatcher blockRenderer = Minecraft.getInstance().getBlockRenderer();
+        BakedModel bakedmodel = new CuttingModelWrapper<>(blockRenderer.getBlockModel(state), cutNormal, cutoff);
+        ModelData modelData = ModelData.EMPTY;
+        int i = 0xFFFFFF;// TODO blockRenderer.blockColors.getColor(state, null, null, 0);
+        float f = (float) (i >> 16 & 255) / 255.0F;
+        float f1 = (float) (i >> 8 & 255) / 255.0F;
+        float f2 = (float) (i & 255) / 255.0F;
+        for (net.minecraft.client.renderer.RenderType rt : bakedmodel.getRenderTypes(state, RandomSource.create(42),
+                modelData))
+            blockRenderer.getModelRenderer().renderModel(poseStack.last(),
+                    bufferSource.getBuffer(net.minecraftforge.client.RenderTypeHelper.getEntityRenderType(rt, false)),
+                    state, bakedmodel, f, f1, f2, packedLight, packedOverlay, modelData, rt);
+    }
+
     @Override
     public boolean shouldRender(@NotNull SpatialHatchPartMachine machine, @NotNull Vec3 cameraPos) {
         return super.shouldRender(machine, cameraPos) &&
-                machine.getLevel().getGameTime() - machine.getLastActivationTick() <= 20;
+                machine.getLevel().getGameTime() - machine.getLastActivationTick() <= ANIMATION_DURATION;
     }
 
     @Override
@@ -89,7 +135,7 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
 
     @Override
     public @NotNull AABB getRenderBoundingBox(SpatialHatchPartMachine machine) {
-        if (machine.getLevel().getGameTime() - machine.getLastActivationTick() > 20)
+        if (machine.getLevel().getGameTime() - machine.getLastActivationTick() > ANIMATION_DURATION)
             return new AABB(machine.getBlockPos());
         return AABB.of(machine.getSpatialHatch().getWorkingArea());
     }
