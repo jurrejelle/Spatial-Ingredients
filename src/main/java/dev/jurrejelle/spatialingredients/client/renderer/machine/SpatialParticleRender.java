@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderType;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.resources.model.BakedModel;
@@ -92,10 +93,8 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                     case Y -> blockProg.y;
                     case Z -> blockProg.z;
                 };
-                renderBlock(state, poseStack, machine.getFrontFacing(), p, multiBufferSource, 0xFFFFFF, packedOverlay); // TODO
-                                                                                                                        // change
-                                                                                                                        // light
-                                                                                                                        // level
+
+                renderBlock(state, poseStack, machine.getFrontFacing(), p, multiBufferSource, LevelRenderer.getLightColor(level, state, pos2), packedOverlay);
                 poseStack.popPose();
             }
         }
