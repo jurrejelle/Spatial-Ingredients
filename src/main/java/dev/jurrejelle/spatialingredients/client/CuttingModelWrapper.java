@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.List;
+import java.util.Objects;
 
 public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper<T> {
 
@@ -37,7 +38,7 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
     }
 
     private float planeDist(Vector3f p) {
-        return (cutoff - cutPlane.dot(p))*this.sign;
+        return (cutoff - cutPlane.dot(p)) * this.sign;
     }
 
     private Vector3f planeIntersection(Vector3f a, Vector3f d) {
@@ -55,7 +56,11 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
     public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                              @NotNull RandomSource rand, @NotNull ModelData extraData,
                                              @Nullable RenderType renderType) {
-        return super.getQuads(state, side, rand, extraData, renderType).stream().map(this::modifyQuad).toList();
+        return super.getQuads(state, side, rand, extraData, renderType)
+                .stream()
+                .map(this::modifyQuad)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     private BakedQuad modifyQuad(BakedQuad quad) {
@@ -65,6 +70,7 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
         System.arraycopy(quad.getVertices(), 0, newVertices, 0, 32);
         BakedQuad modifiedQuad = new BakedQuad(newVertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite(),
                 quad.isShade(), quad.hasAmbientOcclusion());
+        int visibleEdges = 0;
 
         for (IntIntPair conn : VERTEX_CONNECTIONS) {
             // vertex format: x, y, z, -1, u, v
@@ -86,7 +92,9 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
             float origV2 = toOriginalV(v2, quad);
             Vector3f a = new Vector3f(x, y, z);
             Vector3f b = new Vector3f(x2, y2, z2);
-            if (planeDist(a) * planeDist(b) >= 0) continue;
+            if (planeDist(a) > 0 && planeDist(b) > 0) visibleEdges++;
+            if (planeDist(a) * planeDist(b) > 0) continue;
+            visibleEdges++;
             Vector3f d = new Vector3f(b).sub(a);
             Vector3f intersection = planeIntersection(a, d);
             float k = new Vector3f(intersection).sub(a).length() / d.length();
@@ -105,21 +113,8 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
                 newVertices[j + 4] = Float.floatToRawIntBits(quad.getSprite().getU(midU));
                 newVertices[j + 5] = Float.floatToRawIntBits(quad.getSprite().getV(midV));
             }
-            // if (cutNormal.getAxis() == Direction.Axis.X) {
-            // vertices[i] = Float.floatToRawIntBits(Math.min(cutoff, x));
-            // }
-            // if (cutNormal.getAxis() == Direction.Axis.Y) {
-            // vertices[i + 1] = Float.floatToRawIntBits(Math.min(cutoff, y));
-            // }
-            // if (cutNormal.getAxis() == Direction.Axis.Z) {
-            // if (cutoff < z) {
-            // vertices[i + 2] = Float.floatToRawIntBits(cutoff);
-            // if (origU > cutoff)
-            // vertices[i + 4] = Float.floatToRawIntBits(quad.getSprite().getU(cutoff*16));
-            // else vertices[i + 4] = Float.floatToRawIntBits(quad.getSprite().getU(16 - cutoff*16));
-            // }
-            // }
         }
+        if (visibleEdges == 0) return null;
         return modifiedQuad;
     }
 

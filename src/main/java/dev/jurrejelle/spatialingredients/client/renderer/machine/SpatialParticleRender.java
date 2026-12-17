@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
@@ -62,19 +63,21 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
         for (float x = -Mth.abs(sizeVec.x) / 2; x <= Mth.abs(sizeVec.x) / 2; x++) {
             for (float z = -Mth.abs(sizeVec.z) / 2; z <= Mth.abs(sizeVec.z) / 2; z++) {
                 poseStack.pushPose();
-                for (float y = -Mth.abs(sizeVec.y) / 2 + progress * Mth.abs(sizeVec.y) + 1; y <= Mth.abs(sizeVec.y) / 2; y++) {
+                for (float y = -Mth.abs(sizeVec.y) / 2 + progress * Mth.abs(sizeVec.y) + 1; y <=
+                        Mth.abs(sizeVec.y) / 2; y++) {
                     Vector3f relVec = rotation.transform(new Vector3f(x, y, z));
                     if (relVec.x >= 1) relVec.x--;
                     if (relVec.y >= 1) relVec.y--;
                     if (relVec.z >= 1) relVec.z--;
-                    poseStack.pushPose();
                     Vector3f posVec = new Vector3f(relVec.x, relVec.y, relVec.z).add(center);
                     pos2.set(posVec.x, posVec.y, posVec.z);
                     BlockPos relPos = pos2.subtract(origin);
-                    poseStack.translate(relPos.getX(), relPos.getY(), relPos.getZ());
                     BlockState state = machine.getLastStructure()[relPos.getX()][relPos.getY()][relPos.getZ()];
                     if (state.isAir()) continue;
-                    renderBlock(state, poseStack, Direction.NORTH, 1, multiBufferSource, LevelRenderer.getLightColor(level, state, pos2), packedOverlay);
+                    poseStack.pushPose();
+                    poseStack.translate(relPos.getX(), relPos.getY(), relPos.getZ());
+                    renderBlock(state, poseStack, multiBufferSource, LevelRenderer.getLightColor(level, state, pos2),
+                            packedOverlay);
                     poseStack.popPose();
                 }
                 // relative to center
@@ -88,9 +91,16 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                 pos2.set(posVec.x, posVec.y, posVec.z);
                 // relative to origin
                 BlockPos relPos = pos2.subtract(origin);
+                if (relPos.getX() >= size.getX() || relPos.getY() >= size.getY() || relPos.getZ() >= size.getZ()) {
+                    poseStack.popPose();
+                    continue;
+                }
                 poseStack.translate(relPos.getX(), relPos.getY(), relPos.getZ());
                 BlockState state = machine.getLastStructure()[relPos.getX()][relPos.getY()][relPos.getZ()];
-                if (state.isAir()) continue;
+                if (state.isAir()) {
+                    poseStack.popPose();
+                    continue;
+                }
                 RandomSource randomsource = level.getRandom();
                 Vector3f randomVec = rotation
                         .transform(new Vector3f(randomsource.nextFloat(), 0, randomsource.nextFloat())).absolute();
@@ -109,7 +119,8 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                     case Z -> blockProg.z;
                 };
 
-                renderBlock(state, poseStack, machine.getFrontFacing(), p, multiBufferSource, LevelRenderer.getLightColor(level, state, pos2), packedOverlay);
+                renderBlock(state, poseStack, machine.getFrontFacing(), p, multiBufferSource,
+                        LevelRenderer.getLightColor(level, state, pos2), packedOverlay);
                 poseStack.popPose();
             }
         }
@@ -120,25 +131,38 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
         return new Vec3(vec.getX(), vec.getY(), vec.getZ());
     }
 
-    private void renderBlock(BlockState state, PoseStack poseStack, Direction cutNormal, float cutoff,
-                             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    private void renderBlock(BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                             int packedOverlay) {
         BlockRenderDispatcher blockRenderer = Minecraft.getInstance().getBlockRenderer();
-        BakedModel bakedmodel = new CuttingModelWrapper<>(blockRenderer.getBlockModel(state), cutNormal, cutoff);
+        BakedModel bakedmodel = blockRenderer.getBlockModel(state);
+        renderModel(state, poseStack, bufferSource, packedLight, packedOverlay, blockRenderer, bakedmodel);
+    }
+
+    private void renderModel(BlockState state, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                             int packedOverlay, BlockRenderDispatcher blockRenderer, BakedModel bakedmodel) {
         ModelData modelData = ModelData.EMPTY;
         int i = 0xFFFFFF;// TODO blockRenderer.blockColors.getColor(state, null, null, 0);
         float f = (float) (i >> 16 & 255) / 255.0F;
         float f1 = (float) (i >> 8 & 255) / 255.0F;
         float f2 = (float) (i & 255) / 255.0F;
-        for (net.minecraft.client.renderer.RenderType rt : bakedmodel.getRenderTypes(state, RandomSource.create(42),
+        for (RenderType rt : bakedmodel.getRenderTypes(state, RandomSource.create(42),
                 modelData))
             blockRenderer.getModelRenderer().renderModel(poseStack.last(),
                     bufferSource.getBuffer(net.minecraftforge.client.RenderTypeHelper.getEntityRenderType(rt, false)),
                     state, bakedmodel, f, f1, f2, packedLight, packedOverlay, modelData, rt);
     }
 
+    private void renderBlock(BlockState state, PoseStack poseStack, Direction cutNormal, float cutoff,
+                             MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        BlockRenderDispatcher blockRenderer = Minecraft.getInstance().getBlockRenderer();
+        BakedModel bakedmodel = new CuttingModelWrapper<>(blockRenderer.getBlockModel(state), cutNormal, cutoff);
+        renderModel(state, poseStack, bufferSource, packedLight, packedOverlay, blockRenderer, bakedmodel);
+    }
+
     @Override
     public boolean shouldRender(@NotNull SpatialHatchPartMachine machine, @NotNull Vec3 cameraPos) {
         return super.shouldRender(machine, cameraPos) &&
+                machine.getLastStructure() != null &&
                 machine.getLevel().getGameTime() - machine.getLastActivationTick() <= ANIMATION_DURATION;
     }
 
