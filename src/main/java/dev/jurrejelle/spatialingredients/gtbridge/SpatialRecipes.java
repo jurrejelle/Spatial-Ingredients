@@ -97,5 +97,23 @@ public class SpatialRecipes {
                 .duration(100)
                 .EUt(GTValues.VA[GTValues.LV])
                 .save(provider);
+        SpatialIngredient reactor = SpatialIngredientBuilder.start()
+                .slice("III", "IHI", "III")
+                .slice("III", "LPI", "IVI")
+                .slice("III", "ISI", "III")
+                .where('I', "gtceu:inert_machine_casing")
+                .where('H', "spatialingredients:hv_spatial_input_hatch")
+                .where('L', "spatialingredients:large_spatial_reactor[facing=west]")
+                .where('P', "gtceu:ptfe_pipe_casing")
+                .where('V', "gtceu:hv_energy_input_hatch[facing=up]")
+                .where('S', "spatialingredients:hv_spatial_output_hatch[facing=south]")
+                .build();
+        LARGE_SPATIAL_RECIPES.recipeBuilder(
+                SpatialIngredients.id("reactor_lmao"))
+                .input(SpatialRecipeCapability.CAP, reactor)
+                .output(SpatialRecipeCapability.CAP, reactor)
+                .duration(200)
+                .EUt(0)
+                .save(provider);
     }
 }
