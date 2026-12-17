@@ -21,6 +21,7 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
 
     private final float cutoff;
     private final Vector3f cutPlane;
+    private final int sign;
 
     private static final List<IntIntPair> VERTEX_CONNECTIONS = List.of(
             IntIntPair.of(0, 1),
@@ -32,10 +33,11 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
         super(originalModel);
         this.cutoff = cutoff;
         this.cutPlane = cutNormal.step().absolute();
+        this.sign = -cutNormal.getAxisDirection().getStep();
     }
 
     private float planeDist(Vector3f p) {
-        return cutoff - cutPlane.dot(p);
+        return (cutoff - cutPlane.dot(p))*this.sign;
     }
 
     private Vector3f planeIntersection(Vector3f a, Vector3f d) {
@@ -84,7 +86,7 @@ public class CuttingModelWrapper<T extends BakedModel> extends BakedModelWrapper
             float origV2 = toOriginalV(v2, quad);
             Vector3f a = new Vector3f(x, y, z);
             Vector3f b = new Vector3f(x2, y2, z2);
-            if (planeDist(a) * planeDist(b) > 0) continue;
+            if (planeDist(a) * planeDist(b) >= 0) continue;
             Vector3f d = new Vector3f(b).sub(a);
             Vector3f intersection = planeIntersection(a, d);
             float k = new Vector3f(intersection).sub(a).length() / d.length();

@@ -62,6 +62,21 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
         for (float x = -Mth.abs(sizeVec.x) / 2; x <= Mth.abs(sizeVec.x) / 2; x++) {
             for (float z = -Mth.abs(sizeVec.z) / 2; z <= Mth.abs(sizeVec.z) / 2; z++) {
                 poseStack.pushPose();
+                for (float y = -Mth.abs(sizeVec.y) / 2 + progress * Mth.abs(sizeVec.y) + 1; y <= Mth.abs(sizeVec.y) / 2; y++) {
+                    Vector3f relVec = rotation.transform(new Vector3f(x, y, z));
+                    if (relVec.x >= 1) relVec.x--;
+                    if (relVec.y >= 1) relVec.y--;
+                    if (relVec.z >= 1) relVec.z--;
+                    poseStack.pushPose();
+                    Vector3f posVec = new Vector3f(relVec.x, relVec.y, relVec.z).add(center);
+                    pos2.set(posVec.x, posVec.y, posVec.z);
+                    BlockPos relPos = pos2.subtract(origin);
+                    poseStack.translate(relPos.getX(), relPos.getY(), relPos.getZ());
+                    BlockState state = machine.getLastStructure()[relPos.getX()][relPos.getY()][relPos.getZ()];
+                    if (state.isAir()) continue;
+                    renderBlock(state, poseStack, Direction.NORTH, 1, multiBufferSource, LevelRenderer.getLightColor(level, state, pos2), packedOverlay);
+                    poseStack.popPose();
+                }
                 // relative to center
                 Vector3f relVec = rotation
                         .transform(new Vector3f(x, -Mth.abs(sizeVec.y) / 2 + progress * Mth.abs(sizeVec.y), z));
@@ -87,7 +102,7 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                 Vec3 speed = faceCenter.subtract(px, py, pz).multiply(0.05, 0.05, 0.05);
                 Minecraft.getInstance().particleEngine
                         .add(new BlockParticle(level, px, py, pz, speed.x, speed.y, speed.z, state));
-                Vector3f blockProg = posVec.sub(pos2.getX(), pos2.getY(), pos2.getZ());
+                Vector3f blockProg = posVec.sub(pos2.getX(), pos2.getY(), pos2.getZ()).absolute();
                 float p = switch (machine.getFrontFacing().getAxis()) {
                     case X -> blockProg.x;
                     case Y -> blockProg.y;
