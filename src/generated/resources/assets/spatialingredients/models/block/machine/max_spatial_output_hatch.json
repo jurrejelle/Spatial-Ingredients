@@ -3,6 +3,9 @@
   "dynamic_renders": [
     {
       "type": "spatialingredients:spatial_area"
+    },
+    {
+      "type": "spatialingredients:spatial_particle"
     }
   ],
   "loader": "gtceu:machine",
