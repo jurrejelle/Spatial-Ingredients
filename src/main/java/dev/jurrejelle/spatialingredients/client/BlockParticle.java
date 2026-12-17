@@ -5,7 +5,9 @@ import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockParticle extends TerrainParticle {
-    public BlockParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, BlockState state) {
+
+    public BlockParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed,
+                         BlockState state) {
         super(level, x, y, z, xSpeed, ySpeed, zSpeed, state);
         this.hasPhysics = false;
         this.gravity = 0;

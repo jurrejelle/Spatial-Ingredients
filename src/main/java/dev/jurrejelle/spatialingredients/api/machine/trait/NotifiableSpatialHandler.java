@@ -2,6 +2,7 @@ package dev.jurrejelle.spatialingredients.api.machine.trait;
 
 import dev.jurrejelle.spatialingredients.api.capability.recipe.SpatialRecipeCapability;
 import dev.jurrejelle.spatialingredients.api.recipe.ingredient.SpatialIngredient;
+import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
@@ -10,7 +11,7 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableRecipeHandle
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;

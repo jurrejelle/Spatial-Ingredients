@@ -2,9 +2,9 @@ package dev.jurrejelle.spatialingredients.client;
 
 import dev.jurrejelle.spatialingredients.SpatialIngredients;
 import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialAreaRender;
+import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialParticleRender;
 
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderManager;
-import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialParticleRender;
 
 public class SpatialClient {
 
