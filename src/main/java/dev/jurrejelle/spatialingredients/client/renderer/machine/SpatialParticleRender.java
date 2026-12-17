@@ -47,11 +47,11 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
     @Override
     public void render(SpatialHatchPartMachine machine, float partialTick, @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource multiBufferSource, int packedLight, int packedOverlay) {
-        BoundingBox area = machine.getSpatialHatch().getWorkingArea();
         BlockPos pos = machine.getBlockPos();
         BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
         BlockState[][][] s = machine.getLastStructure();
         BlockPos size = new BlockPos(s.length, s[0].length, s[0][0].length);
+        BoundingBox area = machine.getSpatialHatch().getArea(size);
         BlockPos origin = new BlockPos(area.minX(), area.minY(), area.minZ());
         Vector3f diag = new Vector3f(area.getXSpan(), area.getYSpan(), area.getZSpan());
         Vector3f center = toVec3(origin).toVector3f().add(diag.div(2));
@@ -69,8 +69,6 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                 for (float y = -Mth.abs(sizeVec.y) / 2 + progress * Mth.abs(sizeVec.y) + 1; y <=
                         Mth.abs(sizeVec.y) / 2; y++) {
                     Vector3f relVec = rotation.transform(new Vector3f(x, y, z));
-                    if (relVec.x >= 1) relVec.x--;
-                    if (relVec.z >= 1) relVec.z--;
                     Vector3f posVec = new Vector3f(relVec.x, relVec.y, relVec.z).add(center);
                     pos2.set(posVec.x, posVec.y, posVec.z);
                     BlockPos relPos = pos2.subtract(origin);
@@ -88,9 +86,6 @@ public class SpatialParticleRender extends DynamicRender<SpatialHatchPartMachine
                 // relative to center
                 Vector3f relVec = rotation
                         .transform(new Vector3f(x, -Mth.abs(sizeVec.y) / 2 + progress * Mth.abs(sizeVec.y), z));
-                if (relVec.x >= 1) relVec.x--;
-                if (relVec.y >= 1) relVec.y--;
-                if (relVec.z >= 1) relVec.z--;
                 // actual position
                 Vector3f posVec = new Vector3f(relVec.x, relVec.y, relVec.z).add(center);
                 pos2.set(posVec.x, posVec.y, posVec.z);
