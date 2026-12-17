@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
-
+import lombok.Setter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import brachy.modularui.api.drawable.Text;
@@ -62,6 +63,18 @@ public class SpatialHatchPartMachine extends TieredIOPartMachine implements IMui
     @SaveField
     @SyncToClient
     private boolean showArea = false;
+
+    @Getter
+    @Setter
+    @SaveField
+    @SyncToClient
+    private long lastActivationTick = 0;
+
+    @Getter
+    @Setter
+    @SaveField
+    @SyncToClient
+    private BlockState[][][] lastStructure = null;
 
     public SpatialHatchPartMachine(BlockEntityCreationInfo info, int tier, IO io) {
         super(info, tier, io);

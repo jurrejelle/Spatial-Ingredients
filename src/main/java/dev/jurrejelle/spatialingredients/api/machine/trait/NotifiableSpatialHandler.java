@@ -10,7 +10,7 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableRecipeHandle
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-
+import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -180,6 +180,12 @@ public class NotifiableSpatialHandler extends NotifiableRecipeHandlerTrait<Spati
                 if (!simulate) {
                     if (oriented == null) readWorkingArea().remove(level, getOrigin(areaSize));
                     else oriented.remove(level, getOrigin(areaSize));
+                    if (getMachine() instanceof SpatialHatchPartMachine hatch) {
+                        hatch.setLastActivationTick(level.getGameTime());
+                        if (oriented != null)
+                            hatch.setLastStructure(oriented.toArray());
+                        hatch.getSyncDataHolder().resyncAllFields();
+                    }
                 }
                 left.remove(i);
                 break;

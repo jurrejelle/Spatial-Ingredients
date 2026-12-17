@@ -2,6 +2,7 @@ package dev.jurrejelle.spatialingredients.common.data;
 
 import dev.jurrejelle.spatialingredients.api.machine.part.SpatialPartAbility;
 import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialAreaRender;
+import dev.jurrejelle.spatialingredients.client.renderer.machine.SpatialParticleRender;
 import dev.jurrejelle.spatialingredients.common.machine.misc.SpatialStructureWriterMachine;
 import dev.jurrejelle.spatialingredients.common.machine.multiblock.part.SpatialHatchPartMachine;
 import dev.jurrejelle.spatialingredients.gtbridge.SpatialRecipeTypes;
@@ -54,7 +55,8 @@ public class SpatialMachines {
                                 GTCEu.id("block/overlay/machine/" + overlay),
                                 GTCEu.id("block/overlay/machine/overlay_pipe"),
                                 GTCEu.id("block/overlay/machine/" + emissiveOverlay))
-                                .andThen(b -> b.addDynamicRenderer(SpatialAreaRender::new)))
+                                .andThen(b -> b.addDynamicRenderer(SpatialAreaRender::new)
+                                        .addDynamicRenderer(SpatialParticleRender::new)))
                         .hasBER(true)
                         .abilities(SpatialPartAbility.SPATIAL_HATCH)
                         .tooltips(io.support(IO.IN) ?
