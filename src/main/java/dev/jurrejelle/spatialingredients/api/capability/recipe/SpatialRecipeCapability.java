@@ -7,10 +7,11 @@ import dev.jurrejelle.spatialingredients.api.recipe.lookup.MapSpatialIngredient;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 
+import net.minecraft.world.item.ItemStack;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
 import java.util.List;
 
 public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient> {
@@ -35,14 +36,14 @@ public class SpatialRecipeCapability extends RecipeCapability<SpatialIngredient>
     }
 
     @Override
-    public List<Object> compressIngredients(Collection<Object> ingredients) {
-        // This doesn't make sense, max 1 hatch per machine
-        // TODO: Force 1 hatch per machine like maint hatch
-        return super.compressIngredients(ingredients);
+    public boolean isRecipeSearchFilter() {
+        return true;
     }
 
     @Override
-    public boolean isRecipeSearchFilter() {
-        return true;
+    protected List<ItemStack> getRecipeViewerStacks(SpatialIngredient content) {
+        return content.getBlockCounts().entrySet().stream()
+                .map(e -> new ItemStack(e.getKey(), e.getValue()))
+                .toList();
     }
 }

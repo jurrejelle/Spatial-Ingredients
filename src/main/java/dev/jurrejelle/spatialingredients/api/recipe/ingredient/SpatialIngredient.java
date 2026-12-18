@@ -219,7 +219,8 @@ public class SpatialIngredient {
                     if (blocks[x][y][z].isAir()) continue;
                     level.setBlockAndUpdate(pos.setWithOffset(origin, x, y, z), blocks[x][y][z]);
                     if (level instanceof ServerLevel serverLevel) {
-                        serverLevel.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.5, 0.5, 0.5, 1);
+                        serverLevel.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 0.5,
+                                pos.getZ() + 0.5, 20, 0.5, 0.5, 0.5, 1);
                     }
                 }
             }
